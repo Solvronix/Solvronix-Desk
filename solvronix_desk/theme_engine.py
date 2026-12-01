@@ -9,7 +9,7 @@ from datetime import datetime
 
 import frappe
 
-from solvronix_desk import chart_config
+from solvronix_desk import chart_config, display_names
 
 
 # ── 1. VALIDATION LIMITS / CANONICAL SCHEMA ────────────────────────────────────
@@ -128,6 +128,9 @@ DEFAULT_CONFIG = {
     "hide_vendor_links": True,
     "help_url": "",
     "support_url": "",
+    # Your own names for apps and modules ("ERPNext" -> "Acme ERP"); empty = no change
+    "display_names_enabled": True,
+    "display_names": [],
     # Optional Desk features (stored in the same published Studio payload)
     "enable_command_palette": True,
     "enable_smart_home": True,
@@ -146,6 +149,8 @@ DEFAULT_CONFIG = {
     "dashboard_filter": True,
     "quick_entry_save_new": True,
     "invoice_tabs": True,
+    # Collapse optional fields on saved forms behind a "Show N optional fields" button
+    "progressive_forms": False,
     # "Standard" keeps Frappe's sidebar desk; "Workspace" swaps it for a top
     # app bar with module menus, an app-icon home and sheet-style forms.
     "desk_layout": "Standard",
@@ -193,6 +198,7 @@ BOOL_FIELDS = {
     "enable_smart_home", "grid_row_slide_panel", "activity_panel",
     "stat_buttons", "dashboard_filter",
     "quick_entry_save_new", "invoice_tabs", "hide_vendor_links",
+    "display_names_enabled", "progressive_forms",
 }
 INT_RANGES = {
     "sidebar_width": (200, 360),
@@ -425,6 +431,7 @@ def sanitize_config(raw, base=None, validate_contrast=True, strict_charts=False)
         result[field] = deepcopy(chart_source[field])
     result["scoped_rules"] = sanitize_scoped_rules(raw.get("scoped_rules", []))
     result["class_mappings"] = sanitize_class_mappings(raw.get("class_mappings", []))
+    result["display_names"] = display_names.clean_map(raw.get("display_names", result["display_names"]))
     result["custom_variables"] = sanitize_custom_variables(raw.get("custom_variables", {}))
 
     if result["high_contrast"]:

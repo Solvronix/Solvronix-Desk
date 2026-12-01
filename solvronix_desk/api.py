@@ -256,8 +256,10 @@ def _without_placeholders(result):
             if frappe.db.table_exists(child):
                 used.update(frappe.get_all(child, filters={"parent": ["in", names]}, pluck="parent", distinct=True))
         sidebars = set()
-        if frappe.db.table_exists("Workspace Sidebar"):
-            sidebars.update(frappe.get_all("Workspace Sidebar", filters={"name": ["in", names]}, pluck="name"))
+        # "Workspace Sidebar" up to Frappe 16.49, "Sidebar" from 16.50 (same-name shell)
+        for sidebar_doctype in ("Workspace Sidebar", "Sidebar"):
+            if frappe.db.table_exists(sidebar_doctype):
+                sidebars.update(frappe.get_all(sidebar_doctype, filters={"name": ["in", names]}, pluck="name"))
         candidates = [n for n in names if n not in used and n not in sidebars]
         if not candidates:
             return result

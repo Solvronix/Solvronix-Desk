@@ -49,7 +49,8 @@ class WorkspacePlaceholderTest(unittest.TestCase):
     def test_get_workspaces_filters_through_the_helper(self):
         src = API.read_text(encoding="utf-8")
         self.assertIn("result = _without_placeholders(result)", src)
-        self.assertIn('frappe.db.table_exists("Workspace Sidebar")', src)
+        self.assertIn('for sidebar_doctype in ("Workspace Sidebar", "Sidebar")', src)
+        self.assertIn("frappe.db.table_exists(sidebar_doctype)", src)
 
 
 if __name__ == "__main__":

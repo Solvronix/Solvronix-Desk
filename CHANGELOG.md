@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.3.0] — 2026-11-26 — Your own app & module names, Hide/Show switch, ERPNext CRM in navigation
+
+A feature release from issue #34. No Frappe version is dropped.
+
+Affects Frappe v16.0+ (display names, toolbar, forms); the CRM switch and dock fix affect Frappe v16.50+ (Dock records).
+
+### Added
+- Theme Studio → Login & branding → **App & module names**: rows of *original name → your name* ("ERPNext" → "Acme ERP", "Accounting" → "Finance", "Flow" → your assistant's name). The names show in the sidebar header and app switcher, the apps screen and dock, workspace and browser-tab titles, the Icon Rail, All Apps, the Workspace top bar and the command palette (which still finds the original name). Nothing is renamed in the database: app names, modules, DocTypes, routes and permissions stay the same. Empty by default; **Use my own app & module names** switches it off
+- Theme Studio → Layout → **Collapse optional fields on saved forms**: the "Show N optional fields / Hide optional fields" button is now a site switch, **off by default** (every field shows). Existing sites also change to off; switch it on to keep the old behaviour
+- Theme Studio → Profiles & deployment → User / role themes → **Show ERPNext CRM (Leads, Opportunities) in navigation**: brings ERPNext's CRM module, which ERPNext ships hidden, back to the ERPNext dock and Icon Rail. On for new installs; existing sites keep their current dock until the switch is changed
+
+### Changed
+- The top toolbar's Home button only shows on phones; on wider screens it repeated the top-left Today's View link. Dark mode, To-Do and notifications stay
+
+### Fixed
+- Grouped finance menus wrote every ERPNext dock row as shown, which also brought back ERPNext's hidden Support (and CRM) modules. Rows now keep ERPNext's own hidden flag; a site already using grouped menus is corrected the next time either switch is changed (Frappe v16.50+)
+- All Apps dropped workspaces whose only content is a sidebar (Automation, Email, Printing) on Frappe 16.50+, because only the old "Workspace Sidebar" table was checked; the new "Sidebar" table is checked too
+- Removed an unused sidebar quick-nav bar (code and CSS) that was never shown
+- Dialog headers slid under the fixed top toolbar (z-index 1060, above the dialog backdrop) when a long dialog scrolled, which hid the title and close button; the toolbar now drops below the backdrop while a dialog is open
+- The dialog close and minimize buttons showed a light hover fill that hid their white icon on the dark header; the hover is now a soft translucent fill
+- Theme Studio → User / role themes: no switch in the dialog was ever saved from the browser (Enable published theme, Allow users to choose, theme lock, draft preview, announcements, grouped finance menus, ERPNext CRM). Frappe drops a request argument named `flags` (`frappe.get_newargs`), and the dialog sent its switches under that name. They are now sent as `switches`; `flags` still works for Python callers. A test stops any whitelisted method from relying on `flags` or `ignore_permissions`
+- Long dialogs lost their header and close button when scrolled: `.modal-content { overflow: hidden }` turned the dialog into its own scroll box, which disabled Frappe's sticky header. It is now `overflow: clip` (rounded corners kept)
+- Theme Studio → User / role themes: after saving, the menu switches are checked against what the server applied. A switch that did not change shows a red notice instead of nothing, and the two menu switches note that they apply to every user and reload the page
+
 ## [3.2.0] — 2026-11-17 — White label: no vendor links in the Desk
 
 A new feature release for people who build their own branded product on Solvronix Desk. On by default; one switch in Theme Studio turns it off. No Frappe version is dropped.

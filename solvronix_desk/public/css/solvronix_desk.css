@@ -376,7 +376,6 @@ body.st-sidebar-collapsed .desk-sidebar .standard-sidebar-item span:not(.sidebar
 body.st-sidebar-collapsed .desk-sidebar .sidebar-group-title,
 body.st-sidebar-collapsed .desk-sidebar .sidebar-section-head,
 body.st-sidebar-collapsed #st-module-switch-btn span:not(:first-child),
-body.st-sidebar-collapsed #st-quick-nav a span,
 body.st-sidebar-collapsed #st-powered-by,
 body.sidebar-collapsed #st-powered-by, /* Frappe 16.50 folded sidebar */
 body.st-sidebar-collapsed #st-sidebar-header .st-app-brand {
@@ -955,9 +954,21 @@ html[data-theme="dark"] .desk-page > .page-head .st-breadcrumb {
 .modal-header .close:hover {
   color: #fff !important;
 }
+/* Frappe's ghost-button hover is a light fill, which hid the white icon. */
+.modal-header .btn-modal-close:hover,
+.modal-header .btn-modal-close:focus-visible,
+.modal-header .btn-modal-minimize:hover,
+.modal-header .btn-modal-minimize:focus-visible {
+  background: color-mix(in srgb, var(--st-white) 18%, transparent) !important;
+  color: var(--st-white) !important;
+}
+.modal-header .btn-modal-minimize {
+  color: rgba(255,255,255,0.7) !important;
+}
 .modal-content {
   border-radius: var(--st-radius-lg) !important;
-  overflow: hidden;
+  /* clip, not hidden: hidden makes a scroll box and breaks Frappe's sticky header. */
+  overflow: clip;
   border: none !important;
   box-shadow: var(--st-shadow-lg) !important;
 }
@@ -1341,31 +1352,6 @@ html[data-theme="dark"] .for-forgot .page-card-actions::after {
   opacity: 1;
 }
 
-/* ── QUICK NAV BAR ──────────────────────────────────────────────────────────── */
-#st-quick-nav {
-  display: flex;
-  justify-content: space-around;
-  padding: 6px 4px;
-  background: var(--st-dark-deep);
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-#st-quick-nav a {
-  color: rgba(255,255,255,0.5);
-  font-size: 17px;
-  text-decoration: none !important;
-  width: 36px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--st-radius-sm);
-  transition: all var(--st-transition);
-}
-#st-quick-nav a:hover {
-  color: var(--st-accent) !important;
-  background: color-mix(in srgb, var(--st-accent) 12%, transparent);
-}
-
 /* ── POWERED-BY BADGE ───────────────────────────────────────────────────────── */
 #st-powered-by {
   text-align: center;
@@ -1530,6 +1516,11 @@ html[data-theme="dark"] #st-powered-by {
   gap: 10px;
   font-size: 12px;
   color: var(--st-toolbar-text, rgba(255,255,255,0.65));
+}
+/* Below the dialog backdrop (1040) while a dialog is open: Frappe's dialog
+   header is sticky at top: 0, so it would slide under the bar. */
+body.modal-open #st-top-toolbar {
+  z-index: 1030;
 }
 
 /* EditorJS wraps workspace section titles in its own .h4 span, whose Frappe
@@ -1798,6 +1789,8 @@ body.st-has-toolbar header.navbar {
   background: rgba(255,255,255,0.12);
   color: #fff;
 }
+/* Home repeats the toolbar's left-side link; shown only on phones (below). */
+#st-tb-quicknav .st-tb-qn-home { display: none; }
 
 /* Native Frappe bell (.desktop-notifications) re-parented into toolbar */
 #st-top-toolbar .desktop-notifications {
@@ -2603,10 +2596,11 @@ html[dir="rtl"] #st-lang-dropdown {
   }
   /* Phones: the toolbar's desktop content is ~600px wide, which pushed the
      account menu and All Options off a 390px screen. Keep every action but
-     drop labels and separators; Today's View stays reachable from the home
-     icon in quick-nav. */
+     drop labels and separators; Today's View stays reachable from the Home
+     button, which is shown only here. */
   #st-top-toolbar .st-tb-left,
   #st-top-toolbar .st-tb-sep { display: none; }
+  #st-tb-quicknav .st-tb-qn-home { display: flex; }
   #st-top-toolbar .st-tb-right {
     flex-shrink: 1;
     min-width: 0;
@@ -2751,7 +2745,7 @@ html[dir="rtl"] #st-lang-dropdown {
 /* Very narrow phones (320–400px): drop To-Do from quick-nav (it stays in
    search and the sidebar) so every other toolbar action fits. */
 @media (max-width: 400px) {
-  #st-tb-quicknav .st-tb-qn-btn:nth-child(2) { display: none; }
+  #st-tb-quicknav .st-tb-qn-todo { display: none; }
 }
 
 /* Touch screens keep a hover state after a tap, so lifts and slides stay

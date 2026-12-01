@@ -76,6 +76,7 @@ def studio_state(settings=None):
             "preview_admin_only": bool(getattr(settings, "preview_admin_only", 1)),
             "show_announcements": announcements.enabled(),
             "grouped_finance_menus": menu_layouts.current_layout() == menu_layouts.LAYOUT_GROUPED,
+            "show_erpnext_crm": menu_layouts.crm_shown(),
             "active_profile": getattr(settings, "active_profile", "") or "",
         },
         "options": {"users": users, "roles": roles, "companies": companies},
@@ -292,7 +293,9 @@ def import_theme_profile(payload, name=None):
 # ── 6. ASSIGNMENTS / SITE POLICY ───────────────────────────────────────────────
 # Validate every referenced profile before saving user, role, or company maps.
 @frappe.whitelist()
-def save_theme_assignments(data, flags=None):
+def save_theme_assignments(data, switches=None, flags=None):
+    # Frappe drops a request argument named "flags" (frappe.get_newargs), so the
+    # browser sends "switches"; "flags" stays for direct Python callers.
     manager_only()
     settings = frappe.get_single("Theme Settings")
     raw = theme_engine.parse_json(data, {})
@@ -309,7 +312,8 @@ def save_theme_assignments(data, flags=None):
         frappe.throw("Unknown theme profile: " + ", ".join(missing_profiles))
     validate_referenced_profiles(settings, referenced_profiles)
     settings.theme_assignments = frappe.as_json(clean)
-    flag_data = theme_engine.parse_json(flags, {}) if flags else {}
+    switches = switches if switches is not None else flags
+    flag_data = theme_engine.parse_json(switches, {}) if switches else {}
     for field in ("theme_enabled", "allow_user_theme", "theme_lock", "preview_admin_only"):
         if field in flag_data:
             settings.set(field, int(theme_engine.bool_value(flag_data[field])))
@@ -321,6 +325,10 @@ def save_theme_assignments(data, flags=None):
         wanted = theme_engine.bool_value(flag_data["grouped_finance_menus"])
         if wanted != (menu_layouts.current_layout() == menu_layouts.LAYOUT_GROUPED):
             menu_layouts.set_layout(menu_layouts.LAYOUT_GROUPED if wanted else menu_layouts.LAYOUT_STANDARD)
+    if "show_erpnext_crm" in flag_data:
+        wanted = theme_engine.bool_value(flag_data["show_erpnext_crm"])
+        if wanted != menu_layouts.crm_shown():
+            menu_layouts.set_crm_shown(wanted)
     settings.save()
     return studio_state(settings)
 

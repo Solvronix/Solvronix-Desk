@@ -74,7 +74,7 @@ class FrappeCompatTest(unittest.TestCase):
         # Redraw only when what is shown changed: one navigation fires several refreshes.
         self.assertIn('$rail.data("st-modules-sig") === sig', js)
         # Labels go in as text, never as HTML.
-        self.assertIn('.text(entry.label)', js)
+        self.assertIn('.text(ST.displayName(entry.label))', js)
 
     def test_rail_refreshes_frappe_dock_on_layout_change(self):
         js = DESK_JS.read_text(encoding="utf-8")

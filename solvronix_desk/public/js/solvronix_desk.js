@@ -57,6 +57,8 @@
   "use strict";
 
   var ST = (window.solvronix_desk = window.solvronix_desk || {});
+  /* display_names.js normally loads first; keep names unchanged without it. */
+  if (typeof ST.displayName !== "function") ST.displayName = function (value) { return value; };
   var COLLAPSE_KEY = "st_sidebar_collapsed";
   var FULL_WIDTH_KEY = "container_fullwidth";
 
@@ -294,9 +296,9 @@
       var active = compat.isActiveEntry(entry);
       var $btn = $('<button type="button" class="st-rail-module"></button>')
         .toggleClass("st-rail-module-active", active)
-        .attr({ title: entry.label, "aria-label": entry.label })
+        .attr({ title: ST.displayName(entry.label), "aria-label": ST.displayName(entry.label) })
         .append($('<span class="st-rail-module-icon"></span>').html(compat.entryIcon(entry)))
-        .append($('<span class="st-rail-module-label st-rail-label"></span>').text(entry.label));
+        .append($('<span class="st-rail-module-label st-rail-label"></span>').text(ST.displayName(entry.label)));
       if (active) $btn.attr("aria-current", "page");
       $btn.on("click", function () {
         if (!compat.openEntry(entry)) return;
@@ -439,7 +441,7 @@
         var items = appOrder.map(function (appKey) {
           var rep = appReps[appKey];
           var meta = appMeta[appKey];
-          var title = (meta && meta.app_title) || rep.title || rep.name;
+          var title = (meta && meta.app_title) || ST.displayName(rep.title || rep.name);
           var route = routeFor(rep);
           return { appKey: appKey, title: title, route: route, icon: rep.icon, logo: logoFor(appKey) };
         }).filter(function (item) { return item.route; });
@@ -679,31 +681,6 @@
   /* buildBreadcrumb removed — Frappe renders its own native breadcrumb */
 
   /* ────────────────────────────────────────────────────────────────────────────
-     7. QUICK NAV BAR
-  ──────────────────────────────────────────────────────────────────────────── */
-  function injectQuickNav() {
-    var $sidebar = $(".body-sidebar").first();
-    if (!$sidebar.length || $sidebar.find("#st-quick-nav").length) return;
-
-    var $nav = $(
-      '<div id="st-quick-nav">' +
-        '<a href="/app" title="' + frappe._("Home") + '">&#8962;</a>' +
-        '<a href="/desk/todo" title="' + frappe._("To-Do") + '">&#9998;</a>' +
-        '<a href="/desk/activity" title="' + frappe._("Activity") + '">&#128338;</a>' +
-        '<a href="/desk/notification-log" title="' + frappe._("Notifications") + '">&#128276;</a>' +
-      "</div>"
-    );
-
-    $nav.find("a").on("click", function (e) {
-      e.preventDefault();
-      var path = $(this).attr("href").replace("/desk/", "").replace("/desk", "").replace("/app/", "").replace("/app", "");
-      frappe.set_route(path || "");
-    });
-
-    $sidebar.append($nav);
-  }
-
-  /* ────────────────────────────────────────────────────────────────────────────
      8. POWERED-BY BADGE
   ──────────────────────────────────────────────────────────────────────────── */
   function injectPoweredBy() {
@@ -933,13 +910,15 @@
     });
     $right.append($darkToggle);
 
-    /* Quick-nav shortcut buttons: Home + To-Do */
+    /* Quick-nav shortcuts. Home only shows on phones, where the toolbar's
+       left side (Today's View link) is hidden; on wider screens it repeated
+       that link (3.3.0). */
     var $qnav = $('<div id="st-tb-quicknav"></div>');
     [
-      { icon: "&#8962;", title: frappe._("Home"),  route: "smart-home" },
-      { icon: "&#9998;", title: frappe._("To-Do"), route: "todo" },
+      { icon: "&#8962;", title: frappe._("Home"),  route: "smart-home", cls: "st-tb-qn-home" },
+      { icon: "&#9998;", title: frappe._("To-Do"), route: "todo", cls: "st-tb-qn-todo" },
     ].forEach(function (item) {
-      var $btn = $('<button class="st-tb-qn-btn" title="' + item.title + '">' + item.icon + "</button>");
+      var $btn = $('<button class="st-tb-qn-btn ' + item.cls + '" title="' + item.title + '">' + item.icon + "</button>");
       $btn.on("click", function () { frappe.set_route(item.route); });
       $qnav.append($btn);
     });

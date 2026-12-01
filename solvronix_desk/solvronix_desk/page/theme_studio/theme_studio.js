@@ -111,6 +111,8 @@ solvronix_desk.theme_studio_sections = [
 			["footer_text", "Footer text", "text"], ["hide_powered", "Hide “Powered by Frappe”", "check"],
 			["hide_vendor_links", "Hide Frappe links, promotions and help", "check"],
 			["help_url", "Your documentation URL (https://)", "text"], ["support_url", "Your support URL (https://)", "text"],
+			["display_names_enabled", "Use my own app & module names", "check"],
+			["display_names", "App & module names", "name-map"],
 		],
 	},
 	{
@@ -132,6 +134,7 @@ solvronix_desk.theme_studio_sections = [
 			["dashboard_filter", "Dashboard date filter on workspaces", "check"],
 			["quick_entry_save_new", "Save & New in quick-entry pop-ups", "check"],
 			["invoice_tabs", "Sales | Purchase tabs on invoice lists", "check"],
+			["progressive_forms", "Collapse optional fields on saved forms (Show / Hide button)", "check"],
 		],
 	},
 	{
@@ -1146,7 +1149,53 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 				this._esc(JSON.stringify(this.config, null, 2)) + '</textarea><button type="button" data-action="apply-raw-json">' + __("Apply raw theme JSON") + "</button></div>";
 		}
 		if (type === "operations") return this._operations_html();
+		if (type === "name-map") return this._name_map_html(key, label);
 		return "";
+	}
+
+	/* App & module names: one row per rename, original name → your name.
+	   Suggestions come from what this Desk shows (apps, modules, workspaces). */
+	_name_map_html(key, label) {
+		var self = this, rows = (this.config[key] || []).slice();
+		rows.push({ original: "", name: "" });
+		var suggestions = this._name_suggestions();
+		return '<div class="sts-field sts-name-map" data-name-map="' + key + '"><label>' + label + "</label>" +
+			'<p class="sts-section-copy">' + __("Shown wherever the Desk names an app or module. Internal names, routes and permissions stay the same. Leave a row empty to remove it.") + "</p>" +
+			'<datalist id="sts-name-suggestions">' + suggestions.map(function (name) {
+				return '<option value="' + self._esc(name) + '"></option>';
+			}).join("") + "</datalist>" +
+			rows.map(function (row) {
+				return '<div class="sts-name-row"><input type="text" list="sts-name-suggestions" data-name-original placeholder="' +
+					self._esc(__("Original name, e.g. ERPNext")) + '" value="' + self._esc(row.original || "") + '">' +
+					'<span aria-hidden="true">→</span><input type="text" data-name-new placeholder="' +
+					self._esc(__("Your name")) + '" value="' + self._esc(row.name || "") + '"></div>';
+			}).join("") + "</div>";
+	}
+
+	_name_suggestions() {
+		var boot = frappe.boot || {}, seen = {}, out = [];
+		function add(value) {
+			value = String(value || "").trim();
+			if (value && !seen[value]) { seen[value] = 1; out.push(value); }
+		}
+		(boot.app_data || []).forEach(function (app) { add(app.app_title); });
+		Object.keys(boot.module_sidebars || {}).forEach(function (shell) { add(shell); });
+		((boot.sidebar_items && boot.sidebar_items.pages) || []).forEach(function (page) { add(page.title || page.name); });
+		/* Names the admin already renamed show under their original name. */
+		var names = (window.solvronix_desk && solvronix_desk.displayNames) || {};
+		Object.keys(names).forEach(function (original) { add(original); });
+		["ERPNext", "Frappe HR", "Flow"].forEach(add);
+		return out;
+	}
+
+	_read_name_map($wrap) {
+		var rows = [];
+		$wrap.find(".sts-name-row").each(function () {
+			var original = String($(this).find("[data-name-original]").val() || "").trim();
+			var name = String($(this).find("[data-name-new]").val() || "").trim();
+			if (original && name && original !== name) rows.push({ original: original, name: name });
+		});
+		return rows;
 	}
 
 	/* Deployment tools live inside the same schema as ordinary theme controls. */
@@ -2406,6 +2455,19 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 		this.$root.on("input", "#sts-control-search", function () {
 			self._search_controls(this.value);
 		});
+		this.$root.on("change", "[data-name-map] input", function () {
+			var $wrap = $(this).closest("[data-name-map]"), key = $wrap.data("name-map");
+			self._checkpoint();
+			self.config[key] = self._read_name_map($wrap);
+			/* Keep one empty row at the end for the next rename. */
+			var $rows = $wrap.find(".sts-name-row"), $last = $rows.last();
+			if ($last.find("[data-name-original]").val() || $last.find("[data-name-new]").val()) {
+				var $blank = $last.clone();
+				$blank.find("input").val("");
+				$wrap.append($blank);
+			}
+			self.changed();
+		});
 		this.$root.on("click", "[data-apply-json]", function () {
 			self._apply_json_setting($(this).data("apply-json"));
 		});
@@ -2808,7 +2870,8 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 				{ fieldname: "theme_lock", fieldtype: "Check", label: __("Administrator theme lock"), default: flags.theme_lock ? 1 : 0 },
 				{ fieldname: "preview_admin_only", fieldtype: "Check", label: __("Administrator-only draft preview"), default: flags.preview_admin_only ? 1 : 0 },
 				{ fieldname: "show_announcements", fieldtype: "Check", label: __("Show feature announcements (e.g. \"New: Workspace Classic\")"), default: flags.show_announcements === false ? 0 : 1 },
-				{ fieldname: "grouped_finance_menus", fieldtype: "Check", label: __("Grouped finance menus (Invoicing, Banking, Taxes, Budget and Accounts Setup as separate modules)"), default: flags.grouped_finance_menus ? 1 : 0 },
+				{ fieldname: "grouped_finance_menus", fieldtype: "Check", label: __("Grouped finance menus (Invoicing, Banking, Taxes, Budget and Accounts Setup as separate modules)"), description: __("Applies to every user; the page reloads after saving."), default: flags.grouped_finance_menus ? 1 : 0 },
+				{ fieldname: "show_erpnext_crm", fieldtype: "Check", label: __("Show ERPNext CRM (Leads, Opportunities) in navigation"), description: __("Applies to every user; the page reloads after saving."), default: flags.show_erpnext_crm ? 1 : 0 },
 				{ fieldname: "reference", fieldtype: "HTML", options: profileReference },
 				{ fieldname: "users", fieldtype: "Code", label: __("User assignments (email → profile id JSON)"), options: "JSON", default: JSON.stringify(data.users || {}, null, 2) },
 				{ fieldname: "roles", fieldtype: "Code", label: __("Role assignments (role → profile id JSON)"), options: "JSON", default: JSON.stringify(data.roles || {}, null, 2) },
@@ -2838,23 +2901,37 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 			method: "solvronix_desk.theme_api.save_theme_assignments",
 			args: {
 				data: assignments,
-				flags: {
+				/* Not "flags": Frappe drops a request argument with that name. */
+				switches: {
 					theme_enabled: !!flags.theme_enabled,
 					allow_user_theme: !!flags.allow_user_theme,
 					theme_lock: !!flags.theme_lock,
 					preview_admin_only: !!flags.preview_admin_only,
 					show_announcements: !!flags.show_announcements,
 					grouped_finance_menus: !!flags.grouped_finance_menus,
+					show_erpnext_crm: !!flags.show_erpnext_crm,
 				},
 			},
 			freeze: true,
 			callback: function (response) {
 				if (!response.message) return;
-				var menusChanged = !!(self.state.flags || {}).grouped_finance_menus !== !!flags.grouped_finance_menus;
+				var before = self.state.flags || {};
+				var after = response.message.flags || {};
+				var menusChanged = !!before.grouped_finance_menus !== !!after.grouped_finance_menus ||
+					!!before.show_erpnext_crm !== !!after.show_erpnext_crm;
+				/* The server reports the menu state it ended with; say so when it differs from the ask. */
+				var menusMissed = !!after.grouped_finance_menus !== !!flags.grouped_finance_menus ||
+					!!after.show_erpnext_crm !== !!flags.show_erpnext_crm;
 				self.state = response.message;
 				dialog && dialog.hide();
 				self.render();
-				frappe.show_alert({ message: __("Theme assignments saved"), indicator: "green" });
+				if (menusMissed) {
+					frappe.show_alert({ message: __("Theme assignments saved, but the menu layout was not changed"), indicator: "red" }, 8);
+				} else if (menusChanged) {
+					frappe.show_alert({ message: __("Menus updated, reloading…"), indicator: "green" });
+				} else {
+					frappe.show_alert({ message: __("Theme assignments saved"), indicator: "green" });
+				}
 				/* The menus come from the boot payload, so a changed menu layout needs a reload. */
 				if (menusChanged) setTimeout(function () { window.location.reload(); }, 600);
 			},
