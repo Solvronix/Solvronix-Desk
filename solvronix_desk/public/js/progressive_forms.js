@@ -3,6 +3,8 @@
    Required fields (reqd=1, shown with *) are always visible.
    Optional fields are hidden by default behind a "Show optional fields" toggle.
    State is persisted per-DocType in localStorage.
+   Off by default since 3.3.0: Theme Studio → Layout → "Collapse optional
+   fields on saved forms" switches it on for the site.
    ============================================================================= */
 (function () {
   "use strict";
@@ -108,7 +110,25 @@
     applyVisibility(frm, optFields, expanded);
   }
 
+  function siteEnabled() {
+    var boot = frappe.boot || {};
+    var cfg = boot.st_theme_config || {};
+    if (Object.prototype.hasOwnProperty.call(cfg, "progressive_forms")) return !!cfg.progressive_forms;
+    return !!boot.st_progressive_forms;
+  }
+
+  /* Switched off: every field and section heading visible, no toggle. */
+  function showEverything(frm) {
+    removeToggle(frm);
+    $(frm.wrapper).find(".st-pf-hidden").removeClass("st-pf-hidden");
+    $(frm.wrapper).find(".st-pf-section-head-hidden").removeClass("st-pf-section-head-hidden");
+  }
+
   function applyProgressiveForms(frm) {
+    if (!siteEnabled()) {
+      showEverything(frm);
+      return;
+    }
     if (frm.meta && frm.meta.st_disable_progressive) return;
     /* Show all fields while filling in a new record */
     if (frm.is_new()) return;

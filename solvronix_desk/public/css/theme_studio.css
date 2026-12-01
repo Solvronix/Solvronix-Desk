@@ -158,6 +158,10 @@
 .sts-check i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: .18s ease; }
 .sts-check input:checked + i { background: #b6512d; }
 .sts-check input:checked + i::after { transform: translateX(13px); }
+/* App & module names: original → your name rows */
+.sts-name-map .sts-section-copy { margin: 0 0 6px; }
+.sts-name-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; margin-bottom: 6px; }
+.sts-name-row > span { color: var(--text-muted); font-size: 11px; }
 .sts-palette-preview { height: 8px; margin-top: 5px; border-radius: 4px; background: linear-gradient(90deg,var(--studio-chart-1,#1B3F7E),var(--studio-chart-2,#F57C00)); }
 .sts-operation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 .sts-operation-grid > button {

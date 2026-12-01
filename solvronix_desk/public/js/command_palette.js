@@ -80,7 +80,9 @@
         var workspace_route = page.route ||
           ((frappe.router && frappe.router.slug) ? frappe.router.slug(page.name || page.title || "") : "");
         items.push({
-          label:  page.title || page.name,
+          label:  (window.solvronix_desk && solvronix_desk.displayName)
+                    ? solvronix_desk.displayName(page.title || page.name) : (page.title || page.name),
+          alias:  page.title || page.name,
           sub:    __("Workspace"),
           type:   "workspace",
           action: function () { if (workspace_route) frappe.set_route(workspace_route); },
@@ -194,6 +196,8 @@
       var scored = [];
       this.all_items.forEach(function (item) {
         var lbl = item.label.toLowerCase();
+        /* A renamed workspace is still found by its original name. */
+        if (lbl.indexOf(ql) === -1 && item.alias && item.alias.toLowerCase().indexOf(ql) !== -1) lbl = item.alias.toLowerCase();
         if (lbl.indexOf(ql) === -1) return;
         // score: 3=prefix, 2=word-prefix, 1=contains
         var score = 3;

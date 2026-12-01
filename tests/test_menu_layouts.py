@@ -106,6 +106,45 @@ class DockLayerTest(unittest.TestCase):
         self.assertEqual([r["link_to"] for r in rows][-5:], ML.shell_names())
 
 
+class CrmDockTest(unittest.TestCase):
+    BASE = [
+        {"link_type": "Sidebar", "link_to": "Accounts", "hidden": 0},
+        {"link_type": "Sidebar", "link_to": "CRM", "hidden": 1},
+        {"link_type": "Sidebar", "link_to": "Support", "hidden": 1},
+    ]
+
+    def hidden(self, rows):
+        return {r["link_to"]: r["hidden"] for r in rows if not r.get("added")}
+
+    def test_reference_rows_keep_the_base_hidden_flags(self):
+        self.assertEqual(self.hidden(ML.reference_rows(self.BASE)), {"Accounts": 0, "CRM": 1, "Support": 1})
+        self.assertEqual(self.hidden(ML.dock_rows(self.BASE)), {"Accounts": 0, "CRM": 1, "Support": 1})
+
+    def test_switch_only_unhides_crm(self):
+        self.assertEqual(self.hidden(ML.reference_rows(self.BASE, show_crm=True)), {"Accounts": 0, "CRM": 0, "Support": 1})
+        self.assertEqual(self.hidden(ML.dock_rows(self.BASE, show_crm=True)), {"Accounts": 0, "CRM": 0, "Support": 1})
+
+    def test_crm_row_detection(self):
+        self.assertTrue(ML.has_crm_row(self.BASE))
+        self.assertFalse(ML.has_crm_row([{"link_type": "Workspace", "link_to": "CRM"}]))
+        self.assertFalse(ML.has_crm_row([]))
+
+    def test_shipped_erpnext_dock_hides_crm_today(self):
+        shipped = ROOT.parents[1] / "apps" / "erpnext" / "erpnext" / "dock" / "erpnext" / "erpnext.json"
+        if not shipped.exists():
+            self.skipTest("ERPNext not on this bench")
+        rows = json.loads(shipped.read_text(encoding="utf-8"))["items"]
+        self.assertTrue(ML.has_crm_row(rows))
+        self.assertEqual(self.hidden(ML.reference_rows(rows, show_crm=True))["CRM"], 0)
+
+    def test_studio_flag_and_install_wiring(self):
+        api = (ROOT / "solvronix_desk" / "theme_api.py").read_text(encoding="utf-8")
+        self.assertIn('"show_erpnext_crm": menu_layouts.crm_shown()', api)
+        self.assertIn("menu_layouts.set_crm_shown(wanted)", api)
+        setup = (ROOT / "solvronix_desk" / "setup.py").read_text(encoding="utf-8")
+        self.assertLess(setup.index("apply_if_possible()"), setup.index("show_crm_if_possible()"))
+
+
 class WiringTest(unittest.TestCase):
     def test_studio_flag_is_saved_and_reported(self):
         api = (ROOT / "solvronix_desk" / "theme_api.py").read_text(encoding="utf-8")

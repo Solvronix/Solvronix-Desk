@@ -45,6 +45,13 @@ def add_boot_data(bootinfo):
             white_label.apply_to_boot(bootinfo, config)
         except Exception:
             frappe.log_error("solvronix_desk: white label boot failed")
+        # The admin's own app and module names ("ERPNext" -> "Acme ERP")
+        try:
+            from solvronix_desk import display_names
+            display_names.apply_to_boot(bootinfo, config)
+        except Exception:
+            frappe.log_error("solvronix_desk: display names boot failed")
+        bootinfo.st_progressive_forms = int(bool(config.get("progressive_forms")))
         bootinfo.st_chart_schema = chart_config.load_schema()
         bootinfo.st_theme_profiles = [
             {"id": p["id"], "name": p["name"], "builtin": p["builtin"]}
@@ -103,3 +110,5 @@ def add_boot_data(bootinfo):
         bootinfo.enable_smart_home = 1
         bootinfo.st_active_theme_profile = ""
         bootinfo.st_viewer_own_profile = ""
+        bootinfo.st_display_names = {}
+        bootinfo.st_progressive_forms = 0

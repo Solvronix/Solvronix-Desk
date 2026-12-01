@@ -8,6 +8,7 @@ def after_install():
     _seed_defaults(login_layout="Split Screen")
     from solvronix_desk import menu_layouts
     menu_layouts.apply_if_possible()
+    menu_layouts.show_crm_if_possible()
 
 
 def _seed_defaults(login_layout):

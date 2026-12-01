@@ -39,8 +39,19 @@ class WorkspaceEditorJSPopoverCSSTest(unittest.TestCase):
     def test_workspace_css_cache_is_bumped(self):
         hooks = HOOKS.read_text(encoding="utf-8")
 
-        self.assertIn("/assets/solvronix_desk/css/solvronix_desk.css?v=68", hooks)
-        self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=72", hooks)
+        self.assertIn("/assets/solvronix_desk/css/solvronix_desk.css?v=71", hooks)
+        self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=73", hooks)
+
+    def test_dialog_header_is_not_covered_by_the_top_toolbar(self):
+        css = CSS.read_text(encoding="utf-8")
+
+        self.assertIn("body.modal-open #st-top-toolbar {\n  z-index: 1030;", css)
+
+    def test_dialog_close_button_hover_keeps_the_icon_visible(self):
+        css = CSS.read_text(encoding="utf-8")
+
+        self.assertIn(".modal-header .btn-modal-close:focus-visible", css)
+        self.assertIn("color-mix(in srgb, var(--st-white) 18%, transparent) !important", css)
 
 
 if __name__ == "__main__":

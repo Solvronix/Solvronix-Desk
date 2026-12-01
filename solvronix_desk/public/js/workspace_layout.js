@@ -27,6 +27,12 @@
     return window.__ ? __(text) : text;
   }
 
+  /* Admin's own app / module names (display_names.js); original when none. */
+  function displayName(value) {
+    var ST = window.solvronix_desk;
+    return ST && ST.displayName ? ST.displayName(value) : value;
+  }
+
   function esc(value) {
     var s = String(value == null ? "" : value);
     if (window.frappe && frappe.utils && frappe.utils.escape_html) return frappe.utils.escape_html(s);
@@ -267,8 +273,8 @@
     navSig = sig;
 
     var name = nav.querySelector(".st-ws-app-name");
-    name.textContent = sidebar ? sidebar.label : "";
-    name.setAttribute("title", sidebar ? sidebar.label : "");
+    name.textContent = sidebar ? displayName(sidebar.label) : "";
+    name.setAttribute("title", sidebar ? displayName(sidebar.label) : "");
     name.setAttribute("href", sidebar && sidebar.home ? sidebar.home : "/desk");
     fitMenus(nav, menus);
     var drawer = document.getElementById("st-ws-drawer");
@@ -293,7 +299,7 @@
   /* ── 4. PHONE DRAWER (same menus, stacked) ───────────────────── */
   function fillDrawer(drawer, sidebar, menus) {
     drawer.querySelector(".st-ws-drawer-body").innerHTML =
-      '<div class="st-ws-drawer-title">' + esc(sidebar ? sidebar.label : "") + "</div>" +
+      '<div class="st-ws-drawer-title">' + esc(sidebar ? displayName(sidebar.label) : "") + "</div>" +
       menus.map(function (menu) {
         if (menu.link) return linkHtml(menu.link, "st-ws-drawer-link");
         return '<div class="st-ws-drawer-head">' + esc(menu.label) + "</div>" +

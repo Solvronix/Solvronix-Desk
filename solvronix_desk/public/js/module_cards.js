@@ -155,6 +155,13 @@
     return html;
   }
 
+  /* Admin's own name for a workspace (Theme Studio → App & module names);
+     the original title stays the key for colours, icons and routes. */
+  function displayTitle(title) {
+    var ST = window.solvronix_desk;
+    return ST && ST.displayName ? ST.displayName(title) : title;
+  }
+
   /* ── Render one card ─────────────────────────────────────────── */
   function buildCard(page, idx) {
     var title = page.title || page.name || "Module";
@@ -172,7 +179,7 @@
            ' tabindex="0">' +
            '<div class="st-ws-card-icon">' + icon + '</div>' +
            '<div class="st-ws-card-info">' +
-           '<div class="st-ws-card-name">' + frappe.utils.escape_html(title) + '</div>' +
+           '<div class="st-ws-card-name">' + frappe.utils.escape_html(displayTitle(title)) + '</div>' +
            (desc ? '<div class="st-ws-card-desc">' + frappe.utils.escape_html(desc) + '</div>' : '') +
            '</div>' +
            '</a>';

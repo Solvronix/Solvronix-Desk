@@ -23,6 +23,21 @@ its doctype is meant for app files. Nothing under ``apps/`` is touched.
 
 The data and the planning functions are pure (no Frappe import at module level)
 so they are unit-tested without a site.
+
+ERPNext CRM in navigation (3.3.0)
+---------------------------------
+ERPNext ships its CRM module hidden in the ERPNext dock (Frappe CRM is the
+long-term app), so Leads and Opportunities have no place on the rail. The
+"Show ERPNext CRM in navigation" switch (site default ``st_show_erpnext_crm``)
+un-hides that one row in the site's ERPNext dock layer:
+
+* with grouped finance menus on, in the dock ``apply()`` wrote;
+* otherwise in a site dock of its own (``st_crm_dock``), every base row kept
+  as it is, deleted again when the switch goes off.
+
+A site dock that someone else made (Manage Dock) is left alone. Every other
+row keeps the base's hidden flag; before 3.3.0 the grouped dock wrote them all
+as shown, which also brought back ERPNext's hidden Support module.
 """
 
 import hashlib
@@ -31,6 +46,9 @@ import json
 LAYOUT_STANDARD = "Standard"
 LAYOUT_GROUPED = "Grouped Finance"
 STATE_KEY = "st_menu_layout_state"
+CRM_SHOW_KEY = "st_show_erpnext_crm"
+CRM_DOCK_KEY = "st_crm_dock"
+CRM_ROW = ("Sidebar", "CRM")
 
 HOST_APP = "erpnext"
 SOURCE_MODULE = "Accounts"
@@ -184,7 +202,26 @@ def hide_rows(base_items):
     return rows
 
 
-def dock_rows(base_rows):
+def reference_rows(base_rows, show_crm=False):
+    """Every base row as a reference, in order, keeping the base's hidden flag.
+
+    A site layer row always states hidden (Frappe stores 0 when it is left out),
+    so a row that does not copy it would show a module the app ships hidden.
+    """
+    rows = []
+    for row in base_rows or ():
+        hidden = int(row.get("hidden") or 0)
+        if show_crm and (row.get("link_type"), row.get("link_to")) == CRM_ROW:
+            hidden = 0
+        rows.append({"link_type": row.get("link_type"), "link_to": row.get("link_to"), "added": 0, "hidden": hidden})
+    return rows
+
+
+def has_crm_row(base_rows):
+    return any((row.get("link_type"), row.get("link_to")) == CRM_ROW for row in base_rows or ())
+
+
+def dock_rows(base_rows, show_crm=False):
     """The site's dock layer for the host app: every base row kept in order as a
     reference, and the new modules added right after Accounts."""
     rows = []
@@ -196,8 +233,8 @@ def dock_rows(base_rows):
             for shell in SHELLS
         ]
 
-    for row in base_rows or ():
-        rows.append({"link_type": row.get("link_type"), "link_to": row.get("link_to"), "added": 0})
+    for ref, row in zip(reference_rows(base_rows, show_crm), base_rows or ()):
+        rows.append(ref)
         if row.get("link_type") == "Sidebar" and row.get("link_to") == SOURCE_MODULE and not placed:
             rows.extend(new_rows())
             placed = True
@@ -266,7 +303,8 @@ def preflight():
             problems.append("a sidebar named {0} already exists".format(name))
     if frappe.db.exists("Custom Sidebar", {"module": SOURCE_MODULE, "user": CUSTOM_SITE}):
         problems.append("this site already customises the {0} menu".format(SOURCE_MODULE))
-    if frappe.db.exists("Dock", {"app": HOST_APP, "standard": 0, "user": DOCK_SITE}):
+    site_dock = frappe.db.get_value("Dock", {"app": HOST_APP, "standard": 0, "user": DOCK_SITE}, "name")
+    if site_dock and site_dock != _crm_dock_name():
         problems.append("this site already customises the {0} dock".format(HOST_APP))
     return problems
 
@@ -303,6 +341,7 @@ def apply():
     previous = frappe.flags.in_patch
     frappe.flags.in_patch = True  # the way an app install writes sidebar and dock records
     try:
+        _drop_crm_dock()  # the grouped dock carries the CRM row from here on
         for shell in SHELLS:
             frappe.get_doc(
                 {"doctype": "Module Def", "module_name": shell["name"], "custom": 1, "app_name": HOST_APP}
@@ -329,7 +368,13 @@ def apply():
             state["custom_sidebar"] = custom.name
 
         dock = frappe.get_doc(
-            {"doctype": "Dock", "app": HOST_APP, "standard": 0, "user": DOCK_SITE, "items": dock_rows(base_dock_rows)}
+            {
+                "doctype": "Dock",
+                "app": HOST_APP,
+                "standard": 0,
+                "user": DOCK_SITE,
+                "items": dock_rows(base_dock_rows, show_crm=crm_shown()),
+            }
         ).insert(ignore_permissions=True)
         state["dock"] = dock.name
 
@@ -371,6 +416,8 @@ def revert():
         raise
     finally:
         frappe.flags.in_patch = previous
+    if crm_shown():
+        sync_crm_dock()  # the grouped dock carried the CRM row; give it a dock of its own again
     _clear_boot_cache()
     return {"layout": LAYOUT_STANDARD, "changed": True}
 
@@ -402,3 +449,102 @@ def set_layout(layout):
     if layout == LAYOUT_STANDARD:
         return revert()
     _frappe().throw("Unknown menu layout: {0}".format(layout))
+
+
+# ── ERPNext CRM in navigation ──────────────────────────────────────────────────
+def crm_shown():
+    return str(_frappe().defaults.get_global_default(CRM_SHOW_KEY) or "0") == "1"
+
+
+def _crm_dock_name():
+    return _frappe().defaults.get_global_default(CRM_DOCK_KEY) or None
+
+
+def _drop_crm_dock():
+    """Delete the CRM-only site dock, if this app made one. Caller holds the write flag."""
+    frappe = _frappe()
+    name = _crm_dock_name()
+    if name and frappe.db.exists("Dock", name):
+        frappe.delete_doc("Dock", name, ignore_permissions=True, force=True)
+    frappe.defaults.clear_default(CRM_DOCK_KEY)
+    frappe.db.delete("DefaultValue", {"defkey": CRM_DOCK_KEY})
+
+
+def _base_dock_rows():
+    frappe = _frappe()
+    if not frappe.db.exists("DocType", "Dock"):
+        return []  # Frappe before 16.50: no dock to change
+    from frappe.desk.doctype.dock.dock import get_dock
+
+    base = get_dock(HOST_APP, standard=1)
+    return [row.as_dict() for row in base.items] if base else []
+
+
+def sync_crm_dock():
+    """Write the switch into the site's ERPNext dock layer. Returns False when it cannot apply."""
+    frappe = _frappe()
+    base_rows = _base_dock_rows()
+    if not has_crm_row(base_rows):
+        return False  # no ERPNext dock or no CRM module (ERPNext without it): nothing to show
+    from frappe.desk.doctype.dock.dock import SITE_LAYER as DOCK_SITE
+
+    show = crm_shown()
+    state = get_state()
+    previous = frappe.flags.in_patch
+    frappe.flags.in_patch = True
+    try:
+        if state and state.get("dock") and frappe.db.exists("Dock", state["dock"]):
+            dock = frappe.get_doc("Dock", state["dock"])
+            dock.set("items", dock_rows(base_rows, show_crm=show))
+            dock.save(ignore_permissions=True)
+        elif show:
+            site_dock = frappe.db.get_value("Dock", {"app": HOST_APP, "standard": 0, "user": DOCK_SITE}, "name")
+            if site_dock and site_dock != _crm_dock_name():
+                return False  # arranged by hand (Manage Dock); CRM can be shown there
+            if site_dock:
+                dock = frappe.get_doc("Dock", site_dock)
+                dock.set("items", reference_rows(base_rows, show_crm=True))
+                dock.save(ignore_permissions=True)
+            else:
+                dock = frappe.get_doc(
+                    {
+                        "doctype": "Dock",
+                        "app": HOST_APP,
+                        "standard": 0,
+                        "user": DOCK_SITE,
+                        "items": reference_rows(base_rows, show_crm=True),
+                    }
+                ).insert(ignore_permissions=True)
+                frappe.defaults.set_global_default(CRM_DOCK_KEY, dock.name)
+        else:
+            _drop_crm_dock()
+    finally:
+        frappe.flags.in_patch = previous
+    _clear_boot_cache()
+    return True
+
+
+def set_crm_shown(show):
+    """Theme Studio switch: show or hide ERPNext's CRM module on the ERPNext dock."""
+    frappe = _frappe()
+    frappe.only_for("System Manager")
+    frappe.defaults.set_global_default(CRM_SHOW_KEY, "1" if show else "0")
+    if not sync_crm_dock() and show:
+        frappe.msgprint(
+            "ERPNext CRM could not be added to the dock: this site's ERPNext dock was arranged by hand. "
+            "Use Manage Dock to show it.",
+            title="CRM not added",
+        )
+
+
+def show_crm_if_possible():
+    """New installs show ERPNext CRM in navigation. Never raises."""
+    frappe = _frappe()
+    try:
+        if frappe.defaults.get_global_default(CRM_SHOW_KEY) is not None:
+            return False
+        frappe.defaults.set_global_default(CRM_SHOW_KEY, "1")
+        return sync_crm_dock()
+    except Exception:
+        frappe.log_error("solvronix_desk.menu_layouts: ERPNext CRM not shown at install")
+        return False
