@@ -1215,7 +1215,8 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 		var flags = (this.state && this.state.flags) || {}, key = definition[0];
 		// Frappe before 16.50 has no dock or module sidebars for these switches to change
 		var locked = !!definition[4] && flags.navigation_switches_supported === false;
-		var on = key === "show_announcements" ? flags[key] !== false : !!flags[key];
+		/* a locked switch changes nothing on this Frappe, so it shows as off */
+		var on = !locked && (key === "show_announcements" ? flags[key] !== false : !!flags[key]);
 		var note = locked
 			? __("This needs Frappe 16.50 or newer, which added the dock and module sidebars.")
 			: __(definition[3]);

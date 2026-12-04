@@ -342,7 +342,7 @@ class IconRailTest(unittest.TestCase):
     def test_rail_assets_are_cache_busted(self):
         hooks = HOOKS.read_text(encoding="utf-8")
 
-        self.assertIn("/assets/solvronix_desk/css/sidebar.css?v=39", hooks)
+        self.assertIn("/assets/solvronix_desk/css/sidebar.css?v=40", hooks)
         self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=75", hooks)
         self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=24", hooks)
 

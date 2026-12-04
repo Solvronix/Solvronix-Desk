@@ -2,7 +2,7 @@
 
 ## [3.4.0] — 2026-12-04 — Navigation & menus, assignment pick-lists, help, your name on /flow, all of v16
 
-Checked against Frappe 16.63 / ERPNext 16.62 and, by source, against Frappe 16.0, 16.25 and 16.50. No v16 version is dropped: every change below falls back to the 3.3.0 behaviour on older Frappe. Frappe v15 was never supported and the install metadata now says so.
+Installed and tested for real (browser e2e, branding audit, 0 Error Logs) on Frappe 16.0, 16.25, 16.36.1, 16.50, 16.56, 16.60 and 16.63, with the matching ERPNext, as one site upgraded step by step from 16.0 to 16.63. No v16 version is dropped: every change below falls back to the 3.3.0 behaviour on older Frappe. Frappe v15 was never supported and the install metadata now says so.
 
 ### Added
 - Theme Studio → **03 Navigation & menus**: Grouped finance menus, Show ERPNext CRM and Show feature announcements save the moment they are clicked, each with a one-line note on what it changes; App & module names and Collapse optional fields moved here from Login & branding and Layout (Frappe v16.0+; the two menu switches need v16.50+)
@@ -22,6 +22,8 @@ Checked against Frappe 16.63 / ERPNext 16.62 and, by source, against Frappe 16.0
 - A user or role with its own theme profile lost the site's App & module names and Hide Frappe links setting, and publishing a loaded profile wiped the site's names. Names, vendor and help links, "Powered by" and Collapse optional fields are now site rules that a profile never changes (Frappe v16.0+)
 - Lists in light mode showed a grey block behind the right column (time, comments), because Frappe fills it with the page colour; it now matches the row (Frappe v16.0+)
 - The Installed Apps tiles in the user menu ignored App & module names (Frappe v16.0+)
+- Frappe 16.0 sidebar: section headers capitalised every link under them; only the header label is styled now (Frappe v16.0+)
+- Installed on Frappe 16.0 – 16.49, the new-install menu defaults (grouped menus, ERPNext CRM) now wait and switch on by themselves at the first update to Frappe 16.50+, instead of setting CRM on where it cannot work. A switch that needs a newer Frappe shows as off
 - Frappe 16.0 – 16.49: the Grouped finance menus and Show ERPNext CRM switches now show as unavailable with a "needs Frappe 16.50 or newer" note, instead of failing on save; a fresh install skips them without an Error Log. Frappe 16.50+ is unchanged
 - Grouped finance menus on ERPNext 16.61: the new Subscription Settings and Currency Exchange Settings rows of ERPNext's Accounts menu were hidden without a new home. They are now in Accounts Setup. A site that already uses grouped menus gets them after switching grouped menus off and on once
 

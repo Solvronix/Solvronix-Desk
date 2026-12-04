@@ -63,6 +63,8 @@ test("menu switches lock before Frappe 16.50; announcements never do", () => {
   const byKey = Object.fromEntries(menus.controls.map((control) => [control[0], control]));
   studio.state = { flags: { navigation_switches_supported: false, grouped_finance_menus: false } };
   assert.match(studio._site_switch_html(byKey.grouped_finance_menus), /is-locked[\s\S]*disabled[\s\S]*16\.50/);
+  studio.state.flags.show_erpnext_crm = true;
+  assert.doesNotMatch(studio._site_switch_html(byKey.show_erpnext_crm), / checked/, "a locked switch shows as off");
   assert.match(studio._site_switch_html(byKey.show_erpnext_crm), / disabled/);
   const announcements = studio._site_switch_html(byKey.show_announcements);
   assert.doesNotMatch(announcements, /disabled|is-locked/);

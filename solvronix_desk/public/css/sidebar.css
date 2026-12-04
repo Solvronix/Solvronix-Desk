@@ -203,9 +203,10 @@
   color: inherit !important;
 }
 
-/* Section break / group labels */
-.body-sidebar .sidebar-item-container.section-item .item-anchor .sidebar-item-label,
-.body-sidebar .section-break .sidebar-item-label {
+/* Section break / group labels: the header's own label only. Frappe nests a
+   section's links inside its container, so a descendant selector also
+   capitalised every link under it (seen on Frappe 16.0's sidebar). */
+.body-sidebar .section-break > .sidebar-item-label {
   color: var(--st-sidebar-text-muted, #9CA3AF) !important;
   font-size: 10px !important;
   letter-spacing: 0.06em !important;
@@ -361,8 +362,7 @@ html[data-theme="dark"] .body-sidebar .standard-sidebar-item.active-sidebar .sid
   color: var(--st-sidebar-active-text, var(--st-accent)) !important;
   stroke: currentColor !important;
 }
-html[data-theme="dark"] .body-sidebar .sidebar-item-container.section-item .item-anchor .sidebar-item-label,
-html[data-theme="dark"] .body-sidebar .section-break .sidebar-item-label {
+html[data-theme="dark"] .body-sidebar .section-break > .sidebar-item-label {
   color: var(--st-sidebar-text-muted, rgba(255,255,255,0.35)) !important;
 }
 html[data-theme="dark"] .body-sidebar .divider {

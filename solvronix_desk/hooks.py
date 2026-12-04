@@ -19,13 +19,13 @@ web_include_js = ["/assets/solvronix_desk/js/login_theme.js?v=9"]
 # Query versions are bumped whenever an asset changes to invalidate browser cache.
 app_include_css = [
     "/assets/solvronix_desk/css/solvronix_desk.css?v=73",
-    "/assets/solvronix_desk/css/sidebar.css?v=39",
+    "/assets/solvronix_desk/css/sidebar.css?v=40",
     "/assets/solvronix_desk/css/command_palette.css?v=5",
     "/assets/solvronix_desk/css/smart_home.css?v=9",
     "/assets/solvronix_desk/css/progressive_forms.css?v=4",
     "/assets/solvronix_desk/css/notification_center.css?v=5",
     "/assets/solvronix_desk/css/polish.css?v=4",
-    "/assets/solvronix_desk/css/dark_mode.css?v=19",
+    "/assets/solvronix_desk/css/dark_mode.css?v=20",
     "/assets/solvronix_desk/css/module_cards.css?v=5",
     "/assets/solvronix_desk/css/density.css?v=4",
     "/assets/solvronix_desk/css/theme_studio.css?v=24",

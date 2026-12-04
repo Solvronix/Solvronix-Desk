@@ -215,6 +215,14 @@ class ListAndSetupCardTest(unittest.TestCase):
         self.assertIn("#st-setup-guide .st-sg-compact {\n    display: block;", phone)
         self.assertIn("#st-setup-guide .st-sg-compact { display: none; }", self.css)
 
+    def test_section_label_rule_only_hits_the_header(self):
+        # Frappe nests a section's links inside its container; a descendant
+        # selector capitalised every link under a section on Frappe 16.0.
+        for name in ("sidebar.css", "dark_mode.css"):
+            css = (APP / "public" / "css" / name).read_text(encoding="utf-8")
+            self.assertNotIn("section-item .item-anchor .sidebar-item-label", css, name)
+            self.assertIn(".section-break > .sidebar-item-label", css, name)
+
     def test_new_css_has_no_hex_colours(self):
         studio = (APP / "public" / "css" / "theme_studio.css").read_text(encoding="utf-8")
         block = studio[studio.index("/* ── Navigation & menus"):]

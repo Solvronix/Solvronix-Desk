@@ -11,6 +11,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const [host, sidFile, outDir = "."] = process.argv.slice(2);
 const sid = readFileSync(sidFile, "utf8").trim();
+// E2E_BASE=http://<host>:<port> drives a bench without nginx (for example an old-version test bench)
+const base = (process.env.E2E_BASE || `https://${host}`).replace(/\/$/, "");
+const secure = base.startsWith("https:");
 const bin = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
 const port = 9338;
 const proc = spawn(bin, ["--no-sandbox", "--ignore-certificate-errors", `--remote-debugging-port=${port}`,
@@ -94,12 +97,12 @@ const collect = `const out = [];
 
 await send("Page.enable");
 await send("Runtime.enable");
-await send("Network.setCookie", { name: "sid", value: sid, domain: host, path: "/", secure: true, httpOnly: true });
+await send("Network.setCookie", { name: "sid", value: sid, domain: host, path: "/", secure, httpOnly: true });
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
 const report = { names: {}, pages: {} };
 try {
-	await send("Page.navigate", { url: `https://${host}/desk` });
+	await send("Page.navigate", { url: `${base}/desk` });
 	await until(`window.frappe && frappe.boot && frappe.boot.st_display_names !== undefined`);
 	report.names = await run(`return frappe.boot.st_display_names || {}`);
 	const originals = Object.keys(report.names);
@@ -107,7 +110,7 @@ try {
 	const pattern = new RegExp("\\b(" + originals.map((o) => o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b");
 
 	for (const [name, path] of PAGES) {
-		await send("Page.navigate", { url: `https://${host}${path}` });
+		await send("Page.navigate", { url: `${base}${path}` });
 		await until(`document.readyState === "complete"`);
 		await wait(path === "/flow" ? 4000 : 2500);
 		const texts = await run(collect).catch(() => []);

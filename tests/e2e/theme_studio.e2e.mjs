@@ -10,6 +10,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const [host, sidFile, outDir = "."] = process.argv.slice(2);
 const sid = readFileSync(sidFile, "utf8").trim();
+// E2E_BASE=http://<host>:<port> drives a bench without nginx (for example an old-version test bench)
+const base = (process.env.E2E_BASE || `https://${host}`).replace(/\/$/, "");
+const secure = base.startsWith("https:");
 const bin = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
 const port = 9337;
 const proc = spawn(bin, ["--no-sandbox", "--ignore-certificate-errors", `--remote-debugging-port=${port}`,
@@ -60,7 +63,7 @@ const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok, detail
 const fullState = () => run(`const r = await frappe.call("solvronix_desk.theme_api.get_theme_studio_state"); return {flags: r.message.flags, assignments: r.message.assignments};`);
 const state = () => fullState().then((s) => s.flags);
 const openStudio = async (query = "") => {
-	await send("Page.navigate", { url: `https://${host}/desk/theme-studio${query}` });
+	await send("Page.navigate", { url: `${base}/desk/theme-studio${query}` });
 	await until(`window.frappe && frappe.pages["theme-studio"] && frappe.pages["theme-studio"].studio && document.querySelector('[data-action="assignments"]')`, 30000);
 	await wait(800);
 };
@@ -107,7 +110,7 @@ await send("Page.enable");
 await send("Runtime.enable");
 await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
-await send("Network.setCookie", { name: "sid", value: sid, domain: host, path: "/", secure: true, httpOnly: true });
+await send("Network.setCookie", { name: "sid", value: sid, domain: host, path: "/", secure, httpOnly: true });
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 800, deviceScaleFactor: 1, mobile: false });
 
 try {
@@ -169,18 +172,32 @@ try {
 	const notes = await run(`return Array.from(document.querySelectorAll('.sts-control-panel[data-section="menus"] .sts-switch-note')).map(n=>n.innerText.trim()).filter(Boolean).length`);
 	check("Every menu switch says what it changes", notes === 3, notes + " notes");
 
-	// 5. Grouped finance menus: on, then back to how it was.
-	for (const step of [1, 2]) {
-		const r = await flip("grouped_finance_menus");
-		check(`Grouped finance menus ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
-		const invoicingApp = await run(`return !!(await frappe.db.exists("Sidebar", "Invoicing"))`);
-		check(`Invoicing app ${r.asked ? "exists" : "is gone"} (step ${step})`, invoicingApp === r.asked);
-	}
+	if (start.navigation_switches_supported === false) {
+		// Frappe before 16.50 (no dock or module sidebars): both menu switches are locked with a note.
+		await openMenus();
+		const locked = await run(`return ["grouped_finance_menus","show_erpnext_crm"].map(k => {
+			const i = document.querySelector('[data-site-switch="'+k+'"]'); const box = i && i.closest('.sts-site-switch');
+			return !!i && i.disabled && /16\\.50/.test(box.innerText);
+		})`);
+		check("Menu switches locked with a 'needs Frappe 16.50' note", locked.every(Boolean), JSON.stringify(locked));
+		const p = await centre('.sts-control-panel[data-section="menus"] .sts-check:has([data-site-switch="grouped_finance_menus"])');
+		await mouse(p.x, p.y);
+		await wait(800);
+		check("Clicking a locked switch changes nothing", (await state()).grouped_finance_menus === start.grouped_finance_menus);
+	} else {
+		// 5. Grouped finance menus: on, then back to how it was.
+		for (const step of [1, 2]) {
+			const r = await flip("grouped_finance_menus");
+			check(`Grouped finance menus ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
+			const invoicingApp = await run(`return !!(await frappe.db.exists("Sidebar", "Invoicing"))`);
+			check(`Invoicing app ${r.asked ? "exists" : "is gone"} (step ${step})`, invoicingApp === r.asked);
+		}
 
-	// 6. ERPNext CRM: on, then back.
-	for (const step of [1, 2]) {
-		const r = await flip("show_erpnext_crm");
-		check(`Show ERPNext CRM ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
+		// 6. ERPNext CRM: on, then back.
+		for (const step of [1, 2]) {
+			const r = await flip("show_erpnext_crm");
+			check(`Show ERPNext CRM ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
+		}
 	}
 
 	// 7. Announcements: saves on click without a reload.

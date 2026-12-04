@@ -143,7 +143,11 @@ class CrmDockTest(unittest.TestCase):
         self.assertIn('"show_erpnext_crm": menu_layouts.crm_shown()', api)
         self.assertIn("menu_layouts.set_crm_shown(wanted)", api)
         setup = (ROOT / "solvronix_desk" / "setup.py").read_text(encoding="utf-8")
-        self.assertLess(setup.index("apply_if_possible()"), setup.index("show_crm_if_possible()"))
+        self.assertIn("menu_layouts.install_defaults()", setup)
+        self.assertIn("menu_layouts.finish_pending_defaults()", setup)
+        layouts = (ROOT / "solvronix_desk" / "menu_layouts.py").read_text(encoding="utf-8")
+        body = layouts[layouts.index("def install_defaults"):]
+        self.assertLess(body.index("apply_if_possible()"), body.index("show_crm_if_possible()"))
 
 
 class WiringTest(unittest.TestCase):
@@ -155,7 +159,7 @@ class WiringTest(unittest.TestCase):
         self.assertIn('["grouped_finance_menus", "Grouped finance menus", "site-switch"', studio)
         self.assertIn('["show_erpnext_crm", "Show ERPNext CRM in navigation", "site-switch"', studio)
         setup = (ROOT / "solvronix_desk" / "setup.py").read_text(encoding="utf-8")
-        self.assertIn("menu_layouts.apply_if_possible()", setup)
+        self.assertIn("menu_layouts.install_defaults()", setup)
 
 
 class OldFrappeTest(unittest.TestCase):
@@ -182,6 +186,9 @@ class OldFrappeTest(unittest.TestCase):
             def set_global_default(self, key, value):
                 self.values[key] = value
 
+            def clear_default(self, key):
+                self.values.pop(key, None)
+
         class Frappe:
             db = DB()
             defaults = Defaults()
@@ -206,6 +213,38 @@ class OldFrappeTest(unittest.TestCase):
             return fn(*args), fake
         finally:
             ML._frappe = original
+
+    def test_install_on_old_frappe_waits_then_applies_once_on_16_50(self):
+        calls = []
+        saved = ML.apply_if_possible, ML.show_crm_if_possible
+        ML.apply_if_possible = lambda: calls.append("grouped")
+        ML.show_crm_if_possible = lambda: calls.append("crm")
+        try:
+            fake = self.fake_frappe(set())
+            fake.defaults.values = {}
+            original = ML._frappe
+            ML._frappe = lambda: fake
+            try:
+                self.assertFalse(ML.install_defaults())
+                self.assertEqual(calls, [])
+                self.assertEqual(fake.defaults.values.get(ML.PENDING_KEY), "1")
+                self.assertFalse(ML.finish_pending_defaults())  # still old Frappe
+                self.assertEqual(calls, [])
+                fake.db.exists = lambda doctype, name=None: doctype == "DocType" and name in {"Sidebar", "Custom Sidebar", "Dock"}
+                self.assertTrue(ML.finish_pending_defaults())  # Frappe upgraded to 16.50+
+                self.assertEqual(calls, ["grouped", "crm"])
+                self.assertIsNone(fake.defaults.values.get(ML.PENDING_KEY))
+                self.assertFalse(ML.finish_pending_defaults())  # only once
+                self.assertEqual(calls, ["grouped", "crm"])
+            finally:
+                ML._frappe = original
+        finally:
+            ML.apply_if_possible, ML.show_crm_if_possible = saved
+
+    def test_crm_default_is_not_set_on_old_frappe(self):
+        result, fake = self.run_with(set(), ML.show_crm_if_possible)
+        self.assertFalse(result)
+        self.assertIsNone(fake.defaults.values.get(ML.CRM_SHOW_KEY))
 
     def test_supported_needs_all_three_doctypes(self):
         self.assertFalse(self.run_with(set(), ML.supported)[0])
