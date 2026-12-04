@@ -267,6 +267,15 @@ This means any company — whether their brand is navy, green, red, or black —
 | v15 | ❌ Not supported (install requires Frappe v16) |
 | v14 | ❌ Not supported |
 
+Features that need a newer Frappe v16 switch themselves on when it is there, and stay out of the way on older releases:
+
+| Feature | Needs | On older v16 |
+|---|---|---|
+| Grouped finance menus, Show ERPNext CRM | Frappe 16.50+ (dock and module sidebars) | Shown greyed out with a "needs Frappe 16.50" note; a fresh install skips them |
+| Your names on the assistant page (`/flow`) | Frappe 16.60+ (the page exists) | Nothing to change, nothing runs |
+| Phone top bar that defers to Frappe's bottom tabs | Frappe 16.60+ (mobile shell) | The full top bar stays |
+| Everything else (Theme Studio, login designer, Icon Rail, names, pick-lists, help) | Frappe 16.0+ | — |
+
 Solvronix Desk tracks Frappe v16 API changes across minor releases — internal shims resolve renamed core methods automatically, so the app works on older production benches and the latest releases alike. Features that need newer Frappe, such as Grouped finance menus and the ERPNext CRM switch (Frappe 16.50+ dock and module sidebars), show as unavailable on older v16 instead of failing. All Desk navigation access goes through one compatibility layer (`public/js/frappe_compat.js`) that detects Frappe's navigation by feature rather than version; `tests/frappe_compat/check_frappe_surface.py` checks a new Frappe release against it before you update.
 
 Works with ERPNext and any other Frappe-based application.

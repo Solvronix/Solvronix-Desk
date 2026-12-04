@@ -92,7 +92,7 @@ class ReleaseWiringTest(unittest.TestCase):
         studio = (APP / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
         self.assertIn("bootinfo.st_announcements = announcements.pending_for(", boot)
         self.assertIn('"show_announcements": announcements.enabled()', api)
-        self.assertIn("show_announcements: !!flags.show_announcements", studio)
+        self.assertIn('["show_announcements", "Show feature announcements", "site-switch"', studio)
         self.assertIn("_load_requested_profile()", studio)
 
     def test_announcement_css_uses_variables_only(self):

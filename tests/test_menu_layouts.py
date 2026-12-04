@@ -3,6 +3,7 @@
 from pathlib import Path
 import importlib.util
 import json
+import re
 import unittest
 
 
@@ -151,10 +152,10 @@ class WiringTest(unittest.TestCase):
         self.assertIn("menu_layouts.set_layout(", api)
         self.assertIn('"grouped_finance_menus": menu_layouts.current_layout()', api)
         studio = (ROOT / "solvronix_desk" / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
-        self.assertIn('fieldname: "grouped_finance_menus"', studio)
+        self.assertIn('["grouped_finance_menus", "Grouped finance menus", "site-switch"', studio)
+        self.assertIn('["show_erpnext_crm", "Show ERPNext CRM in navigation", "site-switch"', studio)
         setup = (ROOT / "solvronix_desk" / "setup.py").read_text(encoding="utf-8")
         self.assertIn("menu_layouts.apply_if_possible()", setup)
-        self.assertIn("grouped_finance_menus: !!flags.grouped_finance_menus", studio)
 
 
 class OldFrappeTest(unittest.TestCase):
@@ -227,7 +228,8 @@ class OldFrappeTest(unittest.TestCase):
         self.assertIn('"navigation_switches_supported": menu_layouts.supported()', api)
         studio = (ROOT / "solvronix_desk" / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
         self.assertIn("flags.navigation_switches_supported === false", studio)
-        self.assertEqual(studio.count("read_only: navLocked"), 2)
+        # both menu switches carry the "needs the 16.50 dock" marker; announcements does not
+        self.assertEqual(len(re.findall(r'"site-switch",\n[^\n]*, true\]', studio)), 2)
 
 
 if __name__ == "__main__":

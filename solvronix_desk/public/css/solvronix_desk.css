@@ -682,6 +682,16 @@ a:hover { color: var(--st-primary-hover) !important; opacity: 0.85; }
   transition: background 0.15s ease;
 }
 
+/* Frappe paints the sticky right column (timestamp, comments) with --bg-color,
+   which is our grey page colour, so it showed as a grey block on white rows.
+   Match the row instead; dark_mode.css does the same for dark. */
+html:not([data-theme="dark"]) .list-row .level-right {
+  background-color: var(--st-list-row-bg);
+}
+html:not([data-theme="dark"]) .list-row:hover .level-right {
+  background-color: var(--st-list-row-hover);
+}
+
 /* Datatable cell borders — column separators + row dividers */
 html:not([data-theme="dark"]) .datatable .dt-cell {
   border-right: 1px solid var(--st-border) !important;
@@ -1396,6 +1406,7 @@ html[data-theme="dark"] #st-powered-by {
 #st-setup-guide .st-sg-actions {
   margin-top: 12px;
 }
+#st-setup-guide .st-sg-compact { display: none; }
 #st-setup-guide .st-sg-open-btn {
   font-size: 12px;
   padding: 5px 14px;
@@ -2664,7 +2675,20 @@ html[dir="rtl"] #st-lang-dropdown {
 
   #st-setup-guide {
     margin: 12px 0 0;
-    padding: 14px 44px 14px 14px;
+    padding: 10px 44px 10px 14px;
+  }
+  /* One line on phones: "Setup 2 of 3 · Open Theme Studio" */
+  #st-setup-guide .st-sg-title,
+  #st-setup-guide .st-sg-step,
+  #st-setup-guide .st-sg-actions { display: none; }
+  #st-setup-guide .st-sg-compact {
+    display: block;
+    font-size: 13px;
+    color: var(--st-text);
+  }
+  #st-setup-guide .st-sg-compact a {
+    color: var(--st-accent);
+    font-weight: 600;
   }
   #st-setup-guide .st-sg-dismiss {
     top: 4px;

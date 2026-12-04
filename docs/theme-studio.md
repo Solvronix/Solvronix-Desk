@@ -6,6 +6,63 @@ Open Theme Studio from `Ctrl+K` or visit `/desk/theme-studio` as a System Manage
 
 Light, Dark, and Auto update the Desk and preview immediately without turning a preview into a saved user preference. Auto follows live operating-system colour-scheme changes. A user's explicit toolbar choice remains in force when a site theme or profile refreshes; leaving Theme Studio restores the mode that was active before editing.
 
+## How to…
+
+Short answers for the jobs admins ask about most. Every section in Theme Studio also has a **?** button next to *Reset section* that explains it in a few lines.
+
+![Section help opened next to Reset section](screenshots/theme-studio/tasks/02-section-help.png)
+
+### Rename your apps and modules
+
+1. Open **Theme Studio → 03 Navigation & menus** (or go straight to `/desk/theme-studio?section=menus`).
+2. Under **App & module names**, type the original name on the left (for example `ERPNext`) and your name on the right (`Acme ERP`). One row per name. For a longer label such as `ERPNext Settings`, add its own row.
+3. Click **Publish theme**.
+
+The names show in the sidebar, app switcher, apps screen, dock, browser tab, the Icon Rail and on the assistant page (`/flow`, Frappe 16.60 and newer). Nothing is renamed in the database, so links and permissions keep working. A user's or role's theme profile never changes these names.
+
+![Navigation & menus section](screenshots/theme-studio/tasks/01-navigation-and-menus.png)
+
+![The assistant page with your own name](screenshots/theme-studio/tasks/04-flow-with-your-name.png)
+
+### Change the finance menus
+
+In **03 Navigation & menus**, click **Grouped finance menus**. It saves at once and the page reloads:
+
+- **On:** Accounts keeps the books (journal entries, ledgers, reports). Sales and Purchase Invoice move to a new **Invoicing** app; banking, taxes, budget and setup pages get their own apps.
+- **Off:** ERPNext's standard Accounts menu.
+
+**Show ERPNext CRM in navigation** brings Leads and Opportunities into the ERPNext dock and Icon Rail. Both switches need Frappe 16.50 or newer; on older Frappe they are shown greyed out with a note.
+
+### Brand the login page
+
+1. Open **09 Login & branding**.
+2. Upload your **Company logo** and set the **Company / app name**.
+3. Pick a login background or image, then click **Publish theme**.
+
+Use **Login Page Settings** for the split-screen layout and feature cards.
+
+### Give a role (or a person) its own theme
+
+1. Open **13 Profiles & deployment → User / role themes**.
+2. Under **Roles**, click **Add row**, pick the role and the theme profile. Do the same under **Users** or **Companies**.
+3. Click **Save assignments**.
+
+A person gets their own assignment first, then their role's, then their company's, then the site default.
+
+![Assignment pick-lists](screenshots/theme-studio/tasks/03-assignment-pick-lists.png)
+
+### Undo a change
+
+- Before publishing: **Undo** (top right of the preview) or **Reset section**.
+- After publishing: **13 Profiles & deployment → Version history** and restore an earlier version.
+- Menu switches: click the switch again.
+
+### On a phone
+
+The first-run setup card shows as one line on home and workspace pages, and never on lists or forms.
+
+![One-line setup card on a phone](screenshots/theme-studio/tasks/05-phone-setup-line.png)
+
 ## Editor and preview workflow
 
 | Main colours overview | Dashboard preview — desktop |
@@ -39,6 +96,12 @@ Light, Dark, and Auto update the Desk and preview immediately without turning a 
 | ![Navbar and sidebar controls part one](screenshots/theme-studio/controls/02-navbar-sidebar-part-01.png) | ![Navbar and sidebar controls part two](screenshots/theme-studio/controls/02-navbar-sidebar-part-02.png) |
 
 ![Navbar and sidebar controls part three](screenshots/theme-studio/controls/02-navbar-sidebar-part-03.png)
+
+### Navigation & menus
+
+Switches at the top save the moment you click them and apply to every user. **App & module names** and **Collapse optional fields on saved forms** apply when you publish the theme. See [Rename your apps and modules](#rename-your-apps-and-modules) and [Change the finance menus](#change-the-finance-menus).
+
+![Navigation & menus controls](screenshots/theme-studio/tasks/01-navigation-and-menus.png)
 
 ### Buttons and fields
 
@@ -97,11 +160,15 @@ Chart editing changes presentation and supported constructor options only. It do
 
 ![Login and branding controls part three](screenshots/theme-studio/controls/08-login-branding-part-03.png)
 
+Since 3.4, **App & module names** are in [Navigation & menus](#navigation--menus).
+
 ### Layout
 
 | Page width and spacing | Header and sticky layout options |
 |:---:|:---:|
 | ![Layout controls part one](screenshots/theme-studio/controls/09-layout-part-01.png) | ![Layout controls part two](screenshots/theme-studio/controls/09-layout-part-02.png) |
+
+Since 3.4, **Collapse optional fields on saved forms** is in [Navigation & menus](#navigation--menus).
 
 ### Accessibility
 
@@ -122,6 +189,8 @@ Chart editing changes presentation and supported constructor options only. It do
 | Profile assignment | Publishing, scheduling, and recovery |
 |:---:|:---:|
 | ![Profiles and deployment part one](screenshots/theme-studio/controls/12-profiles-deployment-part-01.png) | ![Profiles and deployment part two](screenshots/theme-studio/controls/12-profiles-deployment-part-02.png) |
+
+Since 3.4, assignments are pick-lists (who → which profile) instead of JSON, and the menu switches moved to Navigation & menus.
 
 ## Contextual preview property editor
 

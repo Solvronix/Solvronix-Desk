@@ -318,20 +318,37 @@ def save_theme_assignments(data, switches=None, flags=None):
     for field in ("theme_enabled", "allow_user_theme", "theme_lock", "preview_admin_only"):
         if field in flag_data:
             settings.set(field, int(theme_engine.bool_value(flag_data[field])))
-    if "show_announcements" in flag_data:
-        frappe.defaults.set_global_default(
-            announcements.ENABLED_KEY, "1" if theme_engine.bool_value(flag_data["show_announcements"]) else "0"
-        )
-    if "grouped_finance_menus" in flag_data:
-        wanted = theme_engine.bool_value(flag_data["grouped_finance_menus"])
-        if wanted != (menu_layouts.current_layout() == menu_layouts.LAYOUT_GROUPED):
-            menu_layouts.set_layout(menu_layouts.LAYOUT_GROUPED if wanted else menu_layouts.LAYOUT_STANDARD)
-    if "show_erpnext_crm" in flag_data:
-        wanted = theme_engine.bool_value(flag_data["show_erpnext_crm"])
-        if wanted != menu_layouts.crm_shown():
-            menu_layouts.set_crm_shown(wanted)
+    for name in SITE_SWITCHES:
+        if name in flag_data:
+            _apply_site_switch(name, flag_data[name])
     settings.save()
     return studio_state(settings)
+
+
+# Site switches live outside the theme config and save on click from
+# Theme Studio → Navigation & menus.
+SITE_SWITCHES = ("show_announcements", "grouped_finance_menus", "show_erpnext_crm")
+
+
+def _apply_site_switch(name, value):
+    wanted = theme_engine.bool_value(value)
+    if name == "show_announcements":
+        frappe.defaults.set_global_default(announcements.ENABLED_KEY, "1" if wanted else "0")
+    elif name == "grouped_finance_menus":
+        if wanted != (menu_layouts.current_layout() == menu_layouts.LAYOUT_GROUPED):
+            menu_layouts.set_layout(menu_layouts.LAYOUT_GROUPED if wanted else menu_layouts.LAYOUT_STANDARD)
+    elif name == "show_erpnext_crm":
+        if wanted != menu_layouts.crm_shown():
+            menu_layouts.set_crm_shown(wanted)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_site_switch(name, value):
+    manager_only()
+    if name not in SITE_SWITCHES:
+        frappe.throw("Unknown site switch: {0}".format(frappe.utils.escape_html(str(name))))
+    _apply_site_switch(name, value)
+    return studio_state()
 
 
 # ── 7. SCHEDULED ACTIVATION ────────────────────────────────────────────────────

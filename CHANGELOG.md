@@ -1,15 +1,27 @@
 # Changelog
 
-## [3.4.0] — 2026-12-04 — Frappe 16.63 compatibility, all of v16 (no v15), phone layout
+## [3.4.0] — 2026-12-04 — Navigation & menus, assignment pick-lists, help, your name on /flow, all of v16
 
 Checked against Frappe 16.63 / ERPNext 16.62 and, by source, against Frappe 16.0, 16.25 and 16.50. No v16 version is dropped: every change below falls back to the 3.3.0 behaviour on older Frappe. Frappe v15 was never supported and the install metadata now says so.
 
+### Added
+- Theme Studio → **03 Navigation & menus**: Grouped finance menus, Show ERPNext CRM and Show feature announcements save the moment they are clicked, each with a one-line note on what it changes; App & module names and Collapse optional fields moved here from Login & branding and Layout (Frappe v16.0+; the two menu switches need v16.50+)
+- A **?** button on every Theme Studio section with a short explanation, and `/desk/theme-studio?section=<id>` links that open a section; the address follows the open tab (Frappe v16.0+)
+- Your App & module names, favicon and (with Hide Frappe links on) logo on Frappe's assistant page `/flow`, which never loaded Desk scripts (Frappe v16.60+; nothing runs on older Frappe)
+- User guide: a task-based "How to…" chapter with screenshots in `docs/theme-studio.md`
+- `tests/e2e/branding_audit.e2e.mjs`: lists every page that still shows an original app name
+
 ### Changed
+- User / role themes: user, role and company assignments are pick-lists (who → which profile) instead of JSON boxes; the menu switches moved to Navigation & menus (Frappe v16.0+)
+- The first-run setup card shows only on home and workspace pages, never on lists or forms, and as one line on phones (Frappe v16.0+)
 - Install metadata now requires Frappe v16 (`>=16.0.0,<17.0.0`); it wrongly allowed v15, which was never supported
 - Phones on Frappe 16.60+: Frappe's own bottom tabs (Home, Search, Notifications, Profile) and the page-title menu (dock and sidebar) now replace the matching top-bar buttons, so the top bar no longer repeats them. It keeps dark mode, To-Do, language and All Options. Older Frappe keeps the full top bar
 - The notification bell is an SVG icon instead of an emoji, which drew as an empty box on systems without an emoji font
 
 ### Fixed
+- A user or role with its own theme profile lost the site's App & module names and Hide Frappe links setting, and publishing a loaded profile wiped the site's names. Names, vendor and help links, "Powered by" and Collapse optional fields are now site rules that a profile never changes (Frappe v16.0+)
+- Lists in light mode showed a grey block behind the right column (time, comments), because Frappe fills it with the page colour; it now matches the row (Frappe v16.0+)
+- The Installed Apps tiles in the user menu ignored App & module names (Frappe v16.0+)
 - Frappe 16.0 – 16.49: the Grouped finance menus and Show ERPNext CRM switches now show as unavailable with a "needs Frappe 16.50 or newer" note, instead of failing on save; a fresh install skips them without an Error Log. Frappe 16.50+ is unchanged
 - Grouped finance menus on ERPNext 16.61: the new Subscription Settings and Currency Exchange Settings rows of ERPNext's Accounts menu were hidden without a new home. They are now in Accounts Setup. A site that already uses grouped menus gets them after switching grouped menus off and on once
 
