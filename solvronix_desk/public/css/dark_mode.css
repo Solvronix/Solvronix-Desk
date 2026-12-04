@@ -1173,8 +1173,7 @@ html:not([data-theme="dark"]) .desk-sidebar .standard-sidebar-item .sidebar-item
 }
 
 /* ── Section / group labels ──────────────────────────────────── */
-html:not([data-theme="dark"]) .body-sidebar .sidebar-item-container.section-item .item-anchor .sidebar-item-label,
-html:not([data-theme="dark"]) .body-sidebar .section-break .sidebar-item-label,
+html:not([data-theme="dark"]) .body-sidebar .section-break > .sidebar-item-label,
 html:not([data-theme="dark"]) .desk-sidebar .sidebar-group-title,
 html:not([data-theme="dark"]) .desk-sidebar .sidebar-section-head,
 html:not([data-theme="dark"]) .desk-sidebar .standard-sidebar-section > .standard-sidebar-label {

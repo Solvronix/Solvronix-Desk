@@ -28,6 +28,12 @@ MAX_VERSIONS = 25
 # real company logo/name. resolve_profile_config() always preserves these
 # from the base config instead.
 IDENTITY_FIELDS = ("company_logo", "app_title", "favicon", "tagline")
+# Site rules, not looks: a user's or role's theme profile never changes them, so a
+# personal profile cannot drop the site's app names or bring vendor links back.
+SITE_POLICY_FIELDS = (
+    "display_names_enabled", "display_names", "hide_vendor_links",
+    "help_url", "support_url", "hide_powered", "progressive_forms",
+)
 
 
 DEFAULT_CONFIG = {
@@ -787,6 +793,9 @@ def resolve_profile_config(base, selected):
         for field in IDENTITY_FIELDS:
             if not resolved[field]:
                 resolved[field] = base.get(field, resolved[field])
+        for field in SITE_POLICY_FIELDS:
+            if field in base:
+                resolved[field] = deepcopy(base[field])
     return resolved
 
 
@@ -813,6 +822,10 @@ def protect_identity_on_profile_switch(settings, clean, profile_id):
     for field in IDENTITY_FIELDS:
         if not clean.get(field) and not source_config.get(field):
             clean[field] = current.get(field, clean.get(field))
+    # a profile switch never changes the site's rules (app names, vendor links)
+    for field in SITE_POLICY_FIELDS:
+        if field in current and clean.get(field) == source_config.get(field, clean.get(field)):
+            clean[field] = deepcopy(current[field])
     return clean
 
 
