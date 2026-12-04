@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.4.0] — 2026-12-04 — Frappe 16.63 compatibility, all of v16 (no v15), phone layout
+
+Checked against Frappe 16.63 / ERPNext 16.62 and, by source, against Frappe 16.0, 16.25 and 16.50. No v16 version is dropped: every change below falls back to the 3.3.0 behaviour on older Frappe. Frappe v15 was never supported and the install metadata now says so.
+
+### Changed
+- Install metadata now requires Frappe v16 (`>=16.0.0,<17.0.0`); it wrongly allowed v15, which was never supported
+- Phones on Frappe 16.60+: Frappe's own bottom tabs (Home, Search, Notifications, Profile) and the page-title menu (dock and sidebar) now replace the matching top-bar buttons, so the top bar no longer repeats them. It keeps dark mode, To-Do, language and All Options. Older Frappe keeps the full top bar
+- The notification bell is an SVG icon instead of an emoji, which drew as an empty box on systems without an emoji font
+
+### Fixed
+- Frappe 16.0 – 16.49: the Grouped finance menus and Show ERPNext CRM switches now show as unavailable with a "needs Frappe 16.50 or newer" note, instead of failing on save; a fresh install skips them without an Error Log. Frappe 16.50+ is unchanged
+- Grouped finance menus on ERPNext 16.61: the new Subscription Settings and Currency Exchange Settings rows of ERPNext's Accounts menu were hidden without a new home. They are now in Accounts Setup. A site that already uses grouped menus gets them after switching grouped menus off and on once
+
 ## [3.3.0] — 2026-11-26 — Your own app & module names, Hide/Show switch, ERPNext CRM in navigation
 
 A feature release from issue #34. No Frappe version is dropped.

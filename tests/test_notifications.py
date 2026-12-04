@@ -49,7 +49,7 @@ class NotificationsTest(unittest.TestCase):
     def test_override_is_registered(self):
         hooks = HOOKS.read_text(encoding="utf-8")
         self.assertIn(f'"{METHOD}": "solvronix_desk.notifications.get_notification_logs"', hooks)
-        self.assertIn("/assets/solvronix_desk/js/notification_center.js?v=5", hooks)
+        self.assertIn("/assets/solvronix_desk/js/notification_center.js?v=6", hooks)
 
     def test_unwrap_skips_only_the_http_cache_layer(self):
         unwrap = load_unwrap()

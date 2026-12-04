@@ -39,7 +39,7 @@ class WorkspaceEditorJSPopoverCSSTest(unittest.TestCase):
     def test_workspace_css_cache_is_bumped(self):
         hooks = HOOKS.read_text(encoding="utf-8")
 
-        self.assertIn("/assets/solvronix_desk/css/solvronix_desk.css?v=71", hooks)
+        self.assertIn("/assets/solvronix_desk/css/solvronix_desk.css?v=72", hooks)
         self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=73", hooks)
 
     def test_dialog_header_is_not_covered_by_the_top_toolbar(self):

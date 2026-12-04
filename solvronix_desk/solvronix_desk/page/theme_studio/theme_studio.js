@@ -2861,6 +2861,11 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 			this._profile_options().map(function (item) {
 				return '<code>' + self._esc(item.value) + '</code><span>' + self._esc(item.label) + '</span>';
 			}).join("") + '</div>';
+		// Frappe before 16.50 has no dock or module sidebars for these two switches to change
+		var navLocked = flags.navigation_switches_supported === false ? 1 : 0;
+		var navNote = navLocked
+			? __("This needs Frappe 16.50 or newer, which added the dock and module sidebars.")
+			: __("Applies to every user; the page reloads after saving.");
 		var dialog = new frappe.ui.Dialog({
 			title: __("Theme assignments & permissions"),
 			fields: [
@@ -2870,8 +2875,8 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 				{ fieldname: "theme_lock", fieldtype: "Check", label: __("Administrator theme lock"), default: flags.theme_lock ? 1 : 0 },
 				{ fieldname: "preview_admin_only", fieldtype: "Check", label: __("Administrator-only draft preview"), default: flags.preview_admin_only ? 1 : 0 },
 				{ fieldname: "show_announcements", fieldtype: "Check", label: __("Show feature announcements (e.g. \"New: Workspace Classic\")"), default: flags.show_announcements === false ? 0 : 1 },
-				{ fieldname: "grouped_finance_menus", fieldtype: "Check", label: __("Grouped finance menus (Invoicing, Banking, Taxes, Budget and Accounts Setup as separate modules)"), description: __("Applies to every user; the page reloads after saving."), default: flags.grouped_finance_menus ? 1 : 0 },
-				{ fieldname: "show_erpnext_crm", fieldtype: "Check", label: __("Show ERPNext CRM (Leads, Opportunities) in navigation"), description: __("Applies to every user; the page reloads after saving."), default: flags.show_erpnext_crm ? 1 : 0 },
+				{ fieldname: "grouped_finance_menus", fieldtype: "Check", label: __("Grouped finance menus (Invoicing, Banking, Taxes, Budget and Accounts Setup as separate modules)"), description: navNote, read_only: navLocked, default: flags.grouped_finance_menus ? 1 : 0 },
+				{ fieldname: "show_erpnext_crm", fieldtype: "Check", label: __("Show ERPNext CRM (Leads, Opportunities) in navigation"), description: navNote, read_only: navLocked, default: flags.show_erpnext_crm ? 1 : 0 },
 				{ fieldname: "reference", fieldtype: "HTML", options: profileReference },
 				{ fieldname: "users", fieldtype: "Code", label: __("User assignments (email → profile id JSON)"), options: "JSON", default: JSON.stringify(data.users || {}, null, 2) },
 				{ fieldname: "roles", fieldtype: "Code", label: __("Role assignments (role → profile id JSON)"), options: "JSON", default: JSON.stringify(data.roles || {}, null, 2) },

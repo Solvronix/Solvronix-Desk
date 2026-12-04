@@ -34,7 +34,10 @@
 
     $bell = $(
       '<button id="st-notif-bell" title="Notifications" aria-label="Notifications">' +
-        '<span>&#128276;</span>' +
+        /* SVG icon: the emoji drew as an empty box where no emoji font exists. */
+        '<span class="st-notif-icon">' +
+          (frappe.utils && frappe.utils.icon ? frappe.utils.icon("bell", "md") : "&#128276;") +
+        "</span>" +
         '<span class="st-notif-badge st-hidden">0</span>' +
       '</button>'
     );

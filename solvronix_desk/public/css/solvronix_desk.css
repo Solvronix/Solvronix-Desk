@@ -2740,6 +2740,15 @@ html[dir="rtl"] #st-lang-dropdown {
     width: 100% !important;
     padding: 4px 20px 32px !important;
   }
+
+  /* Frappe 16.60+ phone shell: its bottom tabs (Home, Search, Notifications,
+     Profile) and the page-title sheet (dock + sidebar) already give these, so
+     the top bar keeps only what Frappe has no place for. Older Frappe never
+     sets these body classes, so its phones keep the full bar. */
+  body.has-mobile-nav #st-top-toolbar :is(#st-tb-search, #st-notif-bell, #st-tb-bell-anchor, .st-tb-qn-home, .st-ws-apps-btn, .st-ws-burger, #st-user-btn),
+  body.mobile-form-view #st-top-toolbar :is(#st-tb-search, #st-notif-bell, #st-tb-bell-anchor, .st-tb-qn-home, .st-ws-apps-btn, .st-ws-burger, #st-user-btn) {
+    display: none !important;
+  }
 }
 
 /* Very narrow phones (320–400px): drop To-Do from quick-nav (it stays in

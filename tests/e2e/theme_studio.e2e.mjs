@@ -141,7 +141,8 @@ try {
 	check("Close button hover is not a solid light box", !light, JSON.stringify(hover));
 	await shot("01-dialog-scrolled-hover");
 	await mouse(xbtn.x, xbtn.y);
-	await wait(600);
+	// Frappe 16.61 removes body.modal-open only after its closing animation.
+	await until(`!document.body.classList.contains("modal-open")`, 5000);
 	const after = await run(`return {open: !!document.querySelector('.modal.show'), z: getComputedStyle(document.getElementById('st-top-toolbar')||document.body).zIndex}`);
 	check("Closing the dialog puts the bar back on top", !after.open && after.z === "1060", JSON.stringify(after));
 

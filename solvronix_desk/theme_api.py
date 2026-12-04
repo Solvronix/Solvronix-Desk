@@ -77,6 +77,7 @@ def studio_state(settings=None):
             "show_announcements": announcements.enabled(),
             "grouped_finance_menus": menu_layouts.current_layout() == menu_layouts.LAYOUT_GROUPED,
             "show_erpnext_crm": menu_layouts.crm_shown(),
+            "navigation_switches_supported": menu_layouts.supported(),
             "active_profile": getattr(settings, "active_profile", "") or "",
         },
         "options": {"users": users, "roles": roles, "companies": companies},

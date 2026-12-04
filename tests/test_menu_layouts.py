@@ -157,5 +157,78 @@ class WiringTest(unittest.TestCase):
         self.assertIn("grouped_finance_menus: !!flags.grouped_finance_menus", studio)
 
 
+class OldFrappeTest(unittest.TestCase):
+    """Frappe 16.0 - 16.49 has no Sidebar, Custom Sidebar or Dock doctype."""
+
+    class Thrown(Exception):
+        pass
+
+    def fake_frappe(self, doctypes):
+        test = self
+
+        class DB:
+            def exists(self, doctype, name=None):
+                if doctype == "DocType":
+                    return name in doctypes
+                raise AssertionError("queried a table this Frappe does not have: " + doctype)
+
+        class Defaults:
+            values = {}
+
+            def get_global_default(self, key):
+                return self.values.get(key)
+
+            def set_global_default(self, key, value):
+                self.values[key] = value
+
+        class Frappe:
+            db = DB()
+            defaults = Defaults()
+            logged = []
+
+            def only_for(self, role):
+                pass
+
+            def throw(self, message, title=None):
+                raise test.Thrown(message)
+
+            def log_error(self, *args, **kwargs):
+                self.logged.append(args)
+
+        return Frappe()
+
+    def run_with(self, doctypes, fn, *args):
+        fake = self.fake_frappe(doctypes)
+        original = ML._frappe
+        ML._frappe = lambda: fake
+        try:
+            return fn(*args), fake
+        finally:
+            ML._frappe = original
+
+    def test_supported_needs_all_three_doctypes(self):
+        self.assertFalse(self.run_with(set(), ML.supported)[0])
+        self.assertFalse(self.run_with({"Sidebar", "Dock"}, ML.supported)[0])
+        self.assertTrue(self.run_with({"Sidebar", "Custom Sidebar", "Dock"}, ML.supported)[0])
+
+    def test_install_skips_quietly(self):
+        result, fake = self.run_with(set(), ML.apply_if_possible)
+        self.assertFalse(result)
+        self.assertEqual(fake.logged, [])
+
+    def test_switching_on_explains_the_needed_version(self):
+        for fn, args in ((ML.apply, ()), (ML.set_crm_shown, (True,))):
+            with self.assertRaises(self.Thrown) as raised:
+                self.run_with(set(), fn, *args)
+            self.assertIn("16.50", str(raised.exception))
+
+    def test_studio_locks_both_switches(self):
+        api = (ROOT / "solvronix_desk" / "theme_api.py").read_text(encoding="utf-8")
+        self.assertIn('"navigation_switches_supported": menu_layouts.supported()', api)
+        studio = (ROOT / "solvronix_desk" / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
+        self.assertIn("flags.navigation_switches_supported === false", studio)
+        self.assertEqual(studio.count("read_only: navLocked"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
