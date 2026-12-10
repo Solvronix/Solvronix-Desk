@@ -344,7 +344,7 @@ class IconRailTest(unittest.TestCase):
 
         self.assertIn("/assets/solvronix_desk/css/sidebar.css?v=40", hooks)
         self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=75", hooks)
-        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=24", hooks)
+        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=26", hooks)
 
     def test_legacy_config_treats_never_set_icon_rail_width_as_unset_not_zero(self):
         """Regression test: frappe.utils.cint() coercion serializes an Int

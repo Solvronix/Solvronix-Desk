@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.4.1] — 2026-12-10 — Assistant page shows only your apps
+
+### Added
+- Theme Studio → Navigation & menus → **Hide installed apps on the assistant page (/flow)**, on by default. The Apps menu of Frappe's assistant page `/flow` offers only Desk (with your names, and your logo when Hide Frappe links is on), not ERPNext, Frappe HR and the other installed apps. Switch it off and publish to list them again. A user's or role's theme profile never changes it (Frappe v16.60+; nothing runs on older Frappe)
+
+### Fixed
+- Theme Studio: the page could be scrolled far past the studio into blank space. The switches' hidden checkboxes sat outside the scrolling settings column and stretched the page (Frappe v16.0+)
+- Theme Studio: the settings column on the left ended short of the preview, leaving an empty strip below the controls. It is now exactly as tall as the preview and scrolls inside it (Frappe v16.0+)
+
 ## [3.4.0] — 2026-12-04 — Navigation & menus, assignment pick-lists, help, your name on /flow, all of v16
 
 Installed and tested for real (browser e2e, branding audit, 0 Error Logs) on Frappe 16.0, 16.25, 16.36.1, 16.50, 16.56, 16.60 and 16.63, with the matching ERPNext, as one site upgraded step by step from 16.0 to 16.63. No v16 version is dropped: every change below falls back to the 3.3.0 behaviour on older Frappe. Frappe v15 was never supported and the install metadata now says so.

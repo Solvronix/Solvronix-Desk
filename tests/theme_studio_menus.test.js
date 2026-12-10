@@ -54,7 +54,7 @@ test("every section has short help text", () => {
 
 test("Reset section leaves site switches and headings alone", () => {
   const { studio } = load();
-  assert.deepEqual([...studio._section_keys("menus")], ["display_names_enabled", "display_names", "progressive_forms"]);
+  assert.deepEqual([...studio._section_keys("menus")], ["display_names_enabled", "display_names", "progressive_forms", "flow_hide_apps"]);
 });
 
 test("menu switches lock before Frappe 16.50; announcements never do", () => {
@@ -107,4 +107,16 @@ test("the assignments dialog has pick-lists and no JSON boxes or menu switches",
   assert.match(dialog, /_assignment_table\("companies"/);
   assert.doesNotMatch(dialog, /fieldtype: "Code"/);
   assert.doesNotMatch(dialog, /grouped_finance_menus|show_erpnext_crm|show_announcements/);
+});
+
+test("a check control's optional note says what it changes (3.4.1)", () => {
+  const { ns, studio } = load();
+  const menus = ns.theme_studio_sections.find((section) => section.id === "menus");
+  const control = menus.controls.find((item) => item[0] === "flow_hide_apps");
+  assert.equal(control[2], "check");
+  studio.config = { flow_hide_apps: true, progressive_forms: false };
+  const html = studio._render_control(control);
+  assert.match(html, /data-setting="flow_hide_apps"/);
+  assert.match(html, /class="sts-switch-note">The assistant page's Apps menu/);
+  assert.doesNotMatch(studio._render_control(["progressive_forms", "Collapse", "check"]), /sts-switch-note/);
 });

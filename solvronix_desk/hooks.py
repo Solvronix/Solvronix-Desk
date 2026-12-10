@@ -7,7 +7,7 @@ app_email = "sales@solvronix.com"
 app_license = "MIT"
 app_color = "#E8610A"
 app_icon = "octicon octicon-paintcan"
-app_version = "3.4.0"
+app_version = "3.4.1"
 
 required_apps = []
 
@@ -28,7 +28,7 @@ app_include_css = [
     "/assets/solvronix_desk/css/dark_mode.css?v=20",
     "/assets/solvronix_desk/css/module_cards.css?v=5",
     "/assets/solvronix_desk/css/density.css?v=4",
-    "/assets/solvronix_desk/css/theme_studio.css?v=24",
+    "/assets/solvronix_desk/css/theme_studio.css?v=26",
     "/assets/solvronix_desk/css/grid_row_slide_panel.css?v=2",
     "/assets/solvronix_desk/css/workspace_layout.css?v=8",
     "/assets/solvronix_desk/css/announcements.css?v=3",

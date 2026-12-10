@@ -27,8 +27,13 @@
 	background: #fbfaf7;
 	border-right: 1px solid #dedbd3;
 	overflow-y: auto;
-	max-height: calc(100vh - 108px);
 	scrollbar-width: thin;
+}
+/* Side by side, the settings column is exactly as tall as the preview and scrolls inside it:
+   contain: size keeps its long content from setting the row height. A fixed max-height
+   ended it short of the preview, leaving an empty strip below the controls. */
+@media (min-width: 761px) {
+	.sts-controls { contain: size; }
 }
 .sts-eyebrow { color: #b6512d; font-size: 10px; font-weight: 800; letter-spacing: .18em; margin-bottom: 8px; }
 .sts-controls h2 { margin: 0; max-width: 230px; color: #18202b; font-family: Georgia, 'Times New Roman', serif; font-size: 27px; line-height: 1.08; letter-spacing: -.025em; }
@@ -148,8 +153,10 @@
 	margin-top: 5px; height: 26px; padding: 0 8px; border: 1px solid #d7d2c8;
 	border-radius: 6px; background: #fff; color: #4f5660; font-size: 8px;
 }
+/* position: relative keeps the hidden checkbox inside the scrolling settings column;
+   without it the absolute inputs escaped and stretched the page with blank space */
 .sts-check {
-	min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+	position: relative; min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 	margin: 0 0 8px; padding: 0 9px; border: 1px solid #e1ddd5; border-radius: 8px;
 	background: #fff; color: #596170; font-size: 10px; font-weight: 650;
 }

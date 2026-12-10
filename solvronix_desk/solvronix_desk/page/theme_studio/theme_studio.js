@@ -42,7 +42,7 @@ solvronix_desk.theme_studio_sections = [
 	},
 	{
 		id: "menus", title: "Navigation & menus", index: "03",
-		help: "The three switches save the moment you click them and change the menus for every user; the page then reloads. App & module names and the form option below apply when you click Publish theme. Nothing is renamed in the database.",
+		help: "The three switches save the moment you click them and change the menus for every user; the page then reloads. App & module names, the form option and the assistant-page option below apply when you click Publish theme. Hide installed apps leaves only a Desk link in the assistant page's Apps menu, so it no longer lists ERPNext, HR and your other apps. Nothing is renamed in the database.",
 		description: "How the menus are arranged, which apps show, and what your apps and modules are called.",
 		/* "site-switch" saves on click: [key, label, "site-switch", what-changes note, needs the 16.50 dock] */
 		controls: [
@@ -56,6 +56,8 @@ solvronix_desk.theme_studio_sections = [
 			["display_names_enabled", "Use my own app & module names", "check"],
 			["display_names", "App & module names", "name-map"],
 			["progressive_forms", "Collapse optional fields on saved forms (Show / Hide button)", "check"],
+			["flow_hide_apps", "Hide installed apps on the assistant page (/flow)", "check",
+				"The assistant page's Apps menu offers only a way back to Desk, not ERPNext, HR and your other apps (Frappe 16.60+)."],
 		],
 	},
 	{
@@ -194,7 +196,7 @@ solvronix_desk.theme_studio_sections = [
 /* Same list as theme_engine.SITE_POLICY_FIELDS: site rules a theme profile never changes. */
 solvronix_desk.SITE_POLICY_FIELDS = [
 	"display_names_enabled", "display_names", "hide_vendor_links",
-	"help_url", "support_url", "hide_powered", "progressive_forms",
+	"help_url", "support_url", "hide_powered", "progressive_forms", "flow_hide_apps",
 ];
 
 /* Assignment pick-lists <-> the {target: profile id} maps the server stores. */
@@ -1168,8 +1170,10 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 				}).join("") + "</select></div>";
 		}
 		if (type === "check") {
-			return '<label class="sts-check"><span>' + label + '</span><input type="checkbox" data-setting="' + key + '"' +
+			var check = '<label class="sts-check"><span>' + label + '</span><input type="checkbox" data-setting="' + key + '"' +
 				(this.config[key] ? " checked" : "") + '><i></i></label>';
+			/* optional 4th item: a one-line note on what the option changes */
+			return definition[3] ? '<div class="sts-site-switch">' + check + '<p class="sts-switch-note">' + __(definition[3]) + "</p></div>" : check;
 		}
 		if (type === "text") {
 			return '<div class="sts-field"><label for="' + inputId + '">' + label + '</label><input id="' + inputId +

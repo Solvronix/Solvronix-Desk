@@ -1,12 +1,15 @@
 /* =============================================================================
    Solvronix Desk — /flow branding (Frappe 16.60+)
    flow_branding.py adds this script to Frappe's /flow chat page with
-   window.st_flow_brand = {names, hide_vendor_links, logo, favicon}.
+   window.st_flow_brand = {names, hide_vendor_links, logo, favicon, hide_apps}.
    The page is a separate app that writes "Flow" as fixed text, so names are
    applied to text nodes and attributes as the app renders. Only whole labels
    are renamed ("Flow", "ERPNext"), never words inside a chat message.
    Frappe mounts the chat as an island inside an open shadow root
    (div.frappe-island), so shadow roots are walked and watched too.
+   hide_apps: the sidebar menu's Apps list is Desk plus frappe.apps.get_apps.
+   That one call is answered with an empty list, so only Desk is offered. The
+   script loads without defer, so fetch is wrapped before the island asks.
    ============================================================================= */
 (function () {
   "use strict";
@@ -22,6 +25,30 @@
   };
   var watched = typeof WeakSet === "function" ? new WeakSet() : null;
   var observer = null;
+  var APPS_METHOD = "/api/method/frappe.apps.get_apps";
+
+  function isAppsCall(input) {
+    var url = typeof input === "string" ? input : (input && input.url) || String(input || "");
+    try {
+      return new URL(url, window.location.href).pathname === APPS_METHOD;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function filterApps() {
+    if (!brand.hide_apps || typeof window.fetch !== "function" || typeof Response !== "function") return;
+    var fetch = window.fetch;
+    window.fetch = function (input) {
+      if (isAppsCall(input)) {
+        return Promise.resolve(new Response('{"message":[]}', {
+          status: 200, headers: { "Content-Type": "application/json" },
+        }));
+      }
+      return fetch.apply(this, arguments);
+    };
+  }
+  filterApps();
 
   function renameText(node) {
     var text = node.nodeValue, label = text && text.trim();
