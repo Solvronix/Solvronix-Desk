@@ -7,8 +7,7 @@ def after_install():
     """Seed default values into Theme Settings after app install."""
     _seed_defaults(login_layout="Split Screen")
     from solvronix_desk import menu_layouts
-    menu_layouts.apply_if_possible()
-    menu_layouts.show_crm_if_possible()
+    menu_layouts.install_defaults()
 
 
 def _seed_defaults(login_layout):
@@ -56,6 +55,8 @@ def after_migrate():
     v2_2 patch didn't seed Login Page Settings first, seed Centered Card.
     """
     _seed_defaults(login_layout="Centered Card")
+    from solvronix_desk import menu_layouts
+    menu_layouts.finish_pending_defaults()
 
 
 # ── BRAND NAME FROM THE ORGANISATION ───────────────────────────────────────────

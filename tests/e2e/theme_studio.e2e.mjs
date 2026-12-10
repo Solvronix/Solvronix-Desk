@@ -1,4 +1,5 @@
-// Browser end-to-end check for Theme Studio dialogs and the menu switches.
+// Browser end-to-end check for Theme Studio: dialogs, the Navigation & menus
+// switches (save on click), section help, ?section= links and the assignment pick-lists.
 // Not part of `node --test`: it drives a real headless Chrome against a site.
 //
 // usage: node tests/e2e/theme_studio.e2e.mjs <host> <sid-file> [out-dir]
@@ -9,6 +10,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const [host, sidFile, outDir = "."] = process.argv.slice(2);
 const sid = readFileSync(sidFile, "utf8").trim();
+// E2E_BASE=http://<host>:<port> drives a bench without nginx (for example an old-version test bench)
+const base = (process.env.E2E_BASE || `https://${host}`).replace(/\/$/, "");
+const secure = base.startsWith("https:");
 const bin = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
 const port = 9337;
 const proc = spawn(bin, ["--no-sandbox", "--ignore-certificate-errors", `--remote-debugging-port=${port}`,
@@ -56,9 +60,10 @@ const shot = async (name) => {
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 
-const state = () => run(`const r = await frappe.call("solvronix_desk.theme_api.get_theme_studio_state"); return r.message.flags;`);
-const openStudio = async () => {
-	await send("Page.navigate", { url: `https://${host}/desk/theme-studio` });
+const fullState = () => run(`const r = await frappe.call("solvronix_desk.theme_api.get_theme_studio_state"); return {flags: r.message.flags, assignments: r.message.assignments};`);
+const state = () => fullState().then((s) => s.flags);
+const openStudio = async (query = "") => {
+	await send("Page.navigate", { url: `${base}/desk/theme-studio${query}` });
 	await until(`window.frappe && frappe.pages["theme-studio"] && frappe.pages["theme-studio"].studio && document.querySelector('[data-action="assignments"]')`, 30000);
 	await wait(800);
 };
@@ -68,33 +73,31 @@ const openDialog = async () => {
 	if (tab) { await mouse(tab.x, tab.y); await wait(800); }
 	const p = await centre('[data-action="assignments"]');
 	await mouse(p.x, p.y);
-	await until(`document.querySelector('.modal.show [data-fieldname="grouped_finance_menus"] input')`);
+	await until(`document.querySelector('.modal.show [data-fieldname="users"] .form-grid')`);
 	await wait(500);
 };
-// Click the real checkbox, then the real Save button, the way a person does.
-const toggleAndSave = async (fieldname) => {
-	const p = await centre(`.modal.show [data-fieldname="${fieldname}"] input[type=checkbox]`);
-	await mouse(p.x, p.y);
+const openMenus = async () => {
+	const tab = await centre('[data-section-tab="menus"]');
+	await mouse(tab.x, tab.y);
+	await until(`document.querySelector('.sts-control-panel.active[data-section="menus"]')`, 5000);
 	await wait(300);
-	const ticked = await run(`return document.querySelector('.modal.show [data-fieldname="${fieldname}"] input').checked`);
-	await run(`window.__e2eBeforeSave = true`);
-	const save = await centre(".modal.show .modal-footer .btn-primary, .modal.show .btn-modal-primary");
-	await mouse(save.x, save.y);
-	return ticked;
 };
-// Flip one switch through the real dialog and wait for the result: the dialog
-// closes, the alert shows, the page reloads when the menus changed, and the
-// server state settles.
-const flip = async (fieldname) => {
-	const before = (await state())[fieldname];
-	await openDialog();
-	const asked = await toggleAndSave(fieldname);
-	await until(`!document.querySelector('.modal.show') || !window.__e2eBeforeSave`, 15000);
+// Click the real switch in Navigation & menus (it saves on click, no Save button)
+// and wait for the result: the alert, the reload when the menus changed, the server state.
+const flip = async (key) => {
+	const before = (await state())[key];
+	await openMenus();
+	await run(`window.__e2eBeforeSave = true`);
+	const p = await centre(`.sts-control-panel[data-section="menus"] .sts-check:has([data-site-switch="${key}"])`);
+	await mouse(p.x, p.y);
+	const asked = !before;
+	await until(`!window.__e2eBeforeSave || document.querySelector('#alert-container .alert')`, 15000);
 	const msg = await alertText().catch(() => "");
-	await until(`!window.__e2eBeforeSave && window.frappe && frappe.boot && document.readyState === "complete"`, 8000);
+	await wait(1200); // a menu switch reloads after 600 ms
+	await until(`window.frappe && frappe.boot && document.readyState === "complete"`, 15000);
 	let now = null;
 	for (let t = 0; t < 20; t++) {
-		now = await state().then((f) => f[fieldname]).catch(() => null);
+		now = await state().then((f) => f[key]).catch(() => null);
 		if (now === asked) break;
 		await wait(500);
 	}
@@ -107,7 +110,7 @@ await send("Page.enable");
 await send("Runtime.enable");
 await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
-await send("Network.setCookie", { name: "sid", value: sid, domain: host, path: "/", secure: true, httpOnly: true });
+await send("Network.setCookie", { name: "sid", value: sid, domain: host, path: "/", secure, httpOnly: true });
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 800, deviceScaleFactor: 1, mobile: false });
 
 try {
@@ -141,34 +144,90 @@ try {
 	check("Close button hover is not a solid light box", !light, JSON.stringify(hover));
 	await shot("01-dialog-scrolled-hover");
 	await mouse(xbtn.x, xbtn.y);
-	await wait(600);
+	// Frappe 16.61 removes body.modal-open only after its closing animation.
+	await until(`!document.body.classList.contains("modal-open")`, 5000);
 	const after = await run(`return {open: !!document.querySelector('.modal.show'), z: getComputedStyle(document.getElementById('st-top-toolbar')||document.body).zIndex}`);
 	check("Closing the dialog puts the bar back on top", !after.open && after.z === "1060", JSON.stringify(after));
 
-	// 3. Grouped finance menus: on, then back to how it was.
-	for (const step of [1, 2]) {
-		const r = await flip("grouped_finance_menus");
-		check(`Grouped finance menus ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
-		const invoicingApp = await run(`return !!(await frappe.db.exists("Sidebar", "Invoicing"))`);
-		check(`Invoicing app ${r.asked ? "exists" : "is gone"} (step ${step})`, invoicingApp === r.asked);
+	// 3. ?section= opens a section, and the URL follows the open tab.
+	await openStudio("?section=menus");
+	const linked = await run(`return {panel: !!document.querySelector('.sts-control-panel.active[data-section="menus"]'), tab: !!document.querySelector('[data-section-tab="menus"].active')}`);
+	check("?section=menus opens Navigation & menus", linked.panel && linked.tab, JSON.stringify(linked));
+	const colours = await centre('[data-section-tab="colors"]');
+	await mouse(colours.x, colours.y);
+	await wait(300);
+	check("Switching tabs updates the URL", (await run(`return location.search`)) === "?section=colors");
+
+	// 4. Section help opens and closes.
+	await openMenus();
+	const help = await centre('.sts-control-panel[data-section="menus"] [data-section-help]');
+	await mouse(help.x, help.y);
+	await wait(200);
+	const helpOpen = await run(`const b=document.querySelector('[data-help-for="menus"]'); return !!b && !b.hidden && b.getBoundingClientRect().height > 10`);
+	await shot("02-menus-section-help");
+	await mouse(help.x, help.y);
+	await wait(200);
+	const helpClosed = await run(`return document.querySelector('[data-help-for="menus"]').hidden`);
+	check("Section help opens and closes", helpOpen && helpClosed);
+	const notes = await run(`return Array.from(document.querySelectorAll('.sts-control-panel[data-section="menus"] .sts-switch-note')).map(n=>n.innerText.trim()).filter(Boolean).length`);
+	check("Every menu switch says what it changes", notes === 3, notes + " notes");
+
+	if (start.navigation_switches_supported === false) {
+		// Frappe before 16.50 (no dock or module sidebars): both menu switches are locked with a note.
+		await openMenus();
+		const locked = await run(`return ["grouped_finance_menus","show_erpnext_crm"].map(k => {
+			const i = document.querySelector('[data-site-switch="'+k+'"]'); const box = i && i.closest('.sts-site-switch');
+			return !!i && i.disabled && /16\\.50/.test(box.innerText);
+		})`);
+		check("Menu switches locked with a 'needs Frappe 16.50' note", locked.every(Boolean), JSON.stringify(locked));
+		const p = await centre('.sts-control-panel[data-section="menus"] .sts-check:has([data-site-switch="grouped_finance_menus"])');
+		await mouse(p.x, p.y);
+		await wait(800);
+		check("Clicking a locked switch changes nothing", (await state()).grouped_finance_menus === start.grouped_finance_menus);
+	} else {
+		// 5. Grouped finance menus: on, then back to how it was.
+		for (const step of [1, 2]) {
+			const r = await flip("grouped_finance_menus");
+			check(`Grouped finance menus ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
+			const invoicingApp = await run(`return !!(await frappe.db.exists("Sidebar", "Invoicing"))`);
+			check(`Invoicing app ${r.asked ? "exists" : "is gone"} (step ${step})`, invoicingApp === r.asked);
+		}
+
+		// 6. ERPNext CRM: on, then back.
+		for (const step of [1, 2]) {
+			const r = await flip("show_erpnext_crm");
+			check(`Show ERPNext CRM ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
+		}
 	}
 
-	// 4. ERPNext CRM: on, then back.
-	for (const step of [1, 2]) {
-		const r = await flip("show_erpnext_crm");
-		check(`Show ERPNext CRM ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
-	}
-
-	// 5. Another switch in the same dialog, to prove every switch is sent.
+	// 7. Announcements: saves on click without a reload.
 	for (const step of [1, 2]) {
 		const r = await flip("show_announcements");
 		check(`Show feature announcements ${r.asked ? "on" : "off"} (step ${step})`, r.now === r.asked && r.now !== r.before, JSON.stringify(r));
 	}
 
+	// 8. Assignment pick-lists: add a role row, save, see it stored, then put it back.
+	const startAssignments = (await fullState()).assignments;
+	await openDialog();
+	const grids = await run(`return ["users","roles","companies"].map(f => !!document.querySelector('.modal.show [data-fieldname="'+f+'"] .form-grid'))
+		.concat([!document.querySelector('.modal.show .CodeMirror, .modal.show [data-fieldtype="Code"]')])`);
+	check("Assignments use pick-lists, no JSON boxes", grids.every(Boolean), JSON.stringify(grids));
+	const added = await run(`const d = cur_dialog, profile = (frappe.pages["theme-studio"].studio.state.profiles[0] || {}).id;
+		d.fields_dict.roles.df.data.push({target: "System Manager", profile: profile}); d.fields_dict.roles.grid.refresh(); return profile;`);
+	await shot("03-assignment-pick-lists");
+	const save = await centre(".modal.show .modal-footer .btn-primary, .modal.show .btn-modal-primary");
+	await mouse(save.x, save.y);
+	await until(`!document.querySelector('.modal.show')`, 10000);
+	const stored = (await fullState()).assignments;
+	check("A role row is saved as an assignment", stored.roles && stored.roles["System Manager"] === added, JSON.stringify(stored.roles));
+	await run(`await frappe.call({method: "solvronix_desk.theme_api.save_theme_assignments", args: {data: ${JSON.stringify(JSON.stringify(startAssignments))}, switches: {}}})`);
+	check("Assignments left as found", JSON.stringify((await fullState()).assignments) === JSON.stringify(startAssignments));
+	await openStudio();
+
 	const end = await state();
 	check("Switches left as found", ["grouped_finance_menus", "show_erpnext_crm", "show_announcements"].every((k) => end[k] === start[k]),
 		JSON.stringify({ grouped: end.grouped_finance_menus, crm: end.show_erpnext_crm, announcements: end.show_announcements }));
-	await shot("02-studio-final");
+	await shot("04-studio-final");
 } catch (error) {
 	check("Test run finished", false, String(error).slice(0, 300));
 } finally {

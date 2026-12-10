@@ -47,6 +47,9 @@ LAYOUT_STANDARD = "Standard"
 LAYOUT_GROUPED = "Grouped Finance"
 STATE_KEY = "st_menu_layout_state"
 CRM_SHOW_KEY = "st_show_erpnext_crm"
+# Set when the app is installed on Frappe before 16.50: the new-install menu
+# defaults wait for the first migrate on a Frappe that has the dock.
+PENDING_KEY = "st_nav_install_defaults_pending"
 CRM_DOCK_KEY = "st_crm_dock"
 CRM_ROW = ("Sidebar", "CRM")
 
@@ -152,6 +155,8 @@ SHELLS = (
             _link("Mode of Payment", "Mode of Payment"),
             _link("Payment Terms Template", "Payment Terms Template"),
             _link("Currency Exchange", "Currency Exchange"),
+            _link("Currency Exchange Settings", "Currency Exchange Settings"),
+            _link("Subscription Settings", "Subscription Settings"),
             _link("Settings", "Accounts Settings"),
         ],
     },
@@ -289,6 +294,20 @@ def current_layout():
     return LAYOUT_GROUPED if get_state() else LAYOUT_STANDARD
 
 
+NEEDS_DOCK_MESSAGE = "This needs Frappe 16.50 or newer, which added the dock and module sidebars."
+
+
+def supported():
+    """Whether this Frappe has the dock and module sidebars (16.50+) that both switches edit."""
+    frappe = _frappe()
+    return all(frappe.db.exists("DocType", name) for name in ("Sidebar", "Custom Sidebar", "Dock"))
+
+
+def _require_support():
+    if not supported():
+        _frappe().throw(NEEDS_DOCK_MESSAGE, title="Not available")
+
+
 def preflight():
     """What already exists on this site that applying would collide with."""
     frappe = _frappe()
@@ -321,6 +340,7 @@ def apply():
     frappe.only_for("System Manager")
     if get_state():
         return {"layout": LAYOUT_GROUPED, "changed": False}
+    _require_support()
 
     problems = preflight()
     if problems:
@@ -430,7 +450,7 @@ def apply_if_possible():
     """
     frappe = _frappe()
     try:
-        if get_state() or not frappe.db.exists("Sidebar", SOURCE_MODULE):
+        if get_state() or not supported() or not frappe.db.exists("Sidebar", SOURCE_MODULE):
             return False
         if preflight():
             return False
@@ -528,6 +548,8 @@ def set_crm_shown(show):
     """Theme Studio switch: show or hide ERPNext's CRM module on the ERPNext dock."""
     frappe = _frappe()
     frappe.only_for("System Manager")
+    if show:
+        _require_support()
     frappe.defaults.set_global_default(CRM_SHOW_KEY, "1" if show else "0")
     if not sync_crm_dock() and show:
         frappe.msgprint(
@@ -541,10 +563,43 @@ def show_crm_if_possible():
     """New installs show ERPNext CRM in navigation. Never raises."""
     frappe = _frappe()
     try:
-        if frappe.defaults.get_global_default(CRM_SHOW_KEY) is not None:
+        if not supported() or frappe.defaults.get_global_default(CRM_SHOW_KEY) is not None:
             return False
         frappe.defaults.set_global_default(CRM_SHOW_KEY, "1")
         return sync_crm_dock()
     except Exception:
         frappe.log_error("solvronix_desk.menu_layouts: ERPNext CRM not shown at install")
         return False
+
+
+# ── NEW-INSTALL DEFAULTS, BY FRAPPE VERSION ────────────────────────────────────
+def install_defaults():
+    """after_install: grouped menus and CRM for a new site, or wait for Frappe 16.50+."""
+    frappe = _frappe()
+    try:
+        if not supported():
+            frappe.defaults.set_global_default(PENDING_KEY, "1")
+            return False
+    except Exception:
+        frappe.log_error("solvronix_desk.menu_layouts: install defaults not checked")
+        return False
+    apply_if_possible()
+    show_crm_if_possible()
+    return True
+
+
+def finish_pending_defaults():
+    """after_migrate: a site installed before Frappe 16.50 gets its new-install
+    menu defaults on the first migrate after Frappe gains the dock. Runs once."""
+    frappe = _frappe()
+    try:
+        if str(frappe.defaults.get_global_default(PENDING_KEY) or "") != "1" or not supported():
+            return False
+        frappe.defaults.clear_default(PENDING_KEY)
+    except Exception:
+        frappe.log_error("solvronix_desk.menu_layouts: pending install defaults not checked")
+        return False
+    apply_if_possible()
+    show_crm_if_possible()
+    return True
+

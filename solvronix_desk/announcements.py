@@ -4,7 +4,7 @@ One small card per release feature, shown once to the people who can use it,
 with a one-click personal try and an easy way back. State lives in a per-user
 default (``st_announcements``), so it follows the user across devices and needs
 no DocType. Admins switch the whole thing off with the site-wide default
-``st_announcements_enabled`` (Theme Studio → assignments & permissions).
+``st_announcements_enabled`` (Theme Studio → Navigation & menus).
 """
 
 import json

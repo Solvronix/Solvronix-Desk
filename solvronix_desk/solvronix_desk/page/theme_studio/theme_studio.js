@@ -9,6 +9,7 @@ frappe.provide("solvronix_desk");
 solvronix_desk.theme_studio_sections = [
 	{
 		id: "colors", title: "Main colours", index: "01",
+		help: "Start with Brand / primary: most other colours follow it. The preview on the right changes as you edit. Nothing reaches your users until you click Publish theme.",
 		description: "Core surfaces, content, links, borders, and semantic status colours.",
 		controls: [
 			["preferred_mode", "Theme mode", "select", ["Light", "Dark", "Auto"]],
@@ -22,6 +23,7 @@ solvronix_desk.theme_studio_sections = [
 	},
 	{
 		id: "navigation", title: "Navbar & sidebar", index: "02",
+		help: "Colours and behaviour of the top bar and the left sidebar. Choose Icon Rail for a slim column of app icons. Publish theme to apply.",
 		description: "Navigation colours, behaviour, width, icons, active states, and logo placement.",
 		controls: [
 			["navbar_background", "Top toolbar", "color"], ["toolbar_text_color", "Toolbar text (auto if empty)", "optional-color"],
@@ -39,7 +41,26 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "controls", title: "Buttons & fields", index: "03",
+		id: "menus", title: "Navigation & menus", index: "03",
+		help: "The three switches save the moment you click them and change the menus for every user; the page then reloads. App & module names and the form option below apply when you click Publish theme. Nothing is renamed in the database.",
+		description: "How the menus are arranged, which apps show, and what your apps and modules are called.",
+		/* "site-switch" saves on click: [key, label, "site-switch", what-changes note, needs the 16.50 dock] */
+		controls: [
+			["grouped_finance_menus", "Grouped finance menus", "site-switch",
+				"Accounts loses Sales/Purchase Invoice, Banking, Taxes, Budget and setup pages; they move to new Invoicing, Banking, Taxes, Budget and Accounts Setup apps.", true],
+			["show_erpnext_crm", "Show ERPNext CRM in navigation", "site-switch",
+				"Leads, Opportunities and the rest of ERPNext's CRM module appear in the ERPNext dock and the Icon Rail.", true],
+			["show_announcements", "Show feature announcements", "site-switch",
+				"System Managers see a short \"New in this version\" note after an update."],
+			["", "Applied when you publish the theme", "heading"],
+			["display_names_enabled", "Use my own app & module names", "check"],
+			["display_names", "App & module names", "name-map"],
+			["progressive_forms", "Collapse optional fields on saved forms (Show / Hide button)", "check"],
+		],
+	},
+	{
+		id: "controls", title: "Buttons & fields", index: "04",
+		help: "Buttons, inputs, checkboxes and focus colours. Keep the focus colour easy to see for people who use the keyboard.",
 		description: "Buttons, inputs, focus treatment, dropdowns, toggles, and disabled states.",
 		controls: [
 			["primary_button_color", "Primary button", "color"], ["secondary_button_color", "Secondary button", "color"],
@@ -52,7 +73,8 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "typography", title: "Typography", index: "04",
+		id: "typography", title: "Typography", index: "05",
+		help: "Font, sizes and line height. A web font URL must point to a stylesheet, for example a Google Fonts link.",
 		description: "Font family, scale, weights, line-height, labels, tables, and web fonts.",
 		controls: [
 			["font_family", "Font family", "text"],
@@ -66,7 +88,8 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "data", title: "Cards, lists & tables", index: "05",
+		id: "data", title: "Cards, lists & tables", index: "06",
+		help: "Cards, list rows and report tables. Compact density fits more rows on the screen.",
 		description: "Card depth, table rhythm, row states, report grids, and display density.",
 		controls: [
 			["shadow_style", "Card shadow", "select", ["None", "Soft", "Elevated"]],
@@ -79,7 +102,8 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "workspace", title: "Workspace & dashboard", index: "06",
+		id: "workspace", title: "Workspace & dashboard", index: "07",
+		help: "Workspace cards, shortcuts, number cards and charts. Chart System lets you restyle every chart or a single one.",
 		description: "Workspace cards, shortcuts, number cards, charts, icons, width, and empty states.",
 		controls: [
 			["workspace_card_color", "Workspace cards", "color"], ["shortcut_style", "Shortcut design", "select", ["Solid", "Outline", "Soft"]],
@@ -90,7 +114,8 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "features", title: "Smart Home & features", index: "07",
+		id: "features", title: "Smart Home & features", index: "08",
+		help: "Turn optional Desk features on or off for the whole site.",
 		description: "Choose the optional Desk experiences available across the site.",
 		controls: [
 			["enable_smart_home", "Enable Smart Home as the default Desk page", "check"],
@@ -98,7 +123,8 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "branding", title: "Login & branding", index: "08",
+		id: "branding", title: "Login & branding", index: "09",
+		help: "Your logo, name and login page. Hide Frappe links removes vendor help and promotions; add your own documentation and support links instead.",
 		description: "Company identity, login artwork, messages, favicon, footer, and platform credit.",
 		controls: [
 			["company_logo", "Company logo", "attach-image"], ["favicon", "Favicon", "attach-image"],
@@ -111,12 +137,11 @@ solvronix_desk.theme_studio_sections = [
 			["footer_text", "Footer text", "text"], ["hide_powered", "Hide “Powered by Frappe”", "check"],
 			["hide_vendor_links", "Hide Frappe links, promotions and help", "check"],
 			["help_url", "Your documentation URL (https://)", "text"], ["support_url", "Your support URL (https://)", "text"],
-			["display_names_enabled", "Use my own app & module names", "check"],
-			["display_names", "App & module names", "name-map"],
 		],
 	},
 	{
-		id: "layout", title: "Layout", index: "09",
+		id: "layout", title: "Layout", index: "10",
+		help: "Page width, spacing and form behaviour. Each option shows right away in the preview.",
 		description: "Page width, spacing, global shape, sticky regions, and compact forms.",
 		controls: [
 			["desk_layout", "Desk layout", "select", ["Standard", "Workspace"]],
@@ -134,11 +159,11 @@ solvronix_desk.theme_studio_sections = [
 			["dashboard_filter", "Dashboard date filter on workspaces", "check"],
 			["quick_entry_save_new", "Save & New in quick-entry pop-ups", "check"],
 			["invoice_tabs", "Sales | Purchase tabs on invoice lists", "check"],
-			["progressive_forms", "Collapse optional fields on saved forms (Show / Hide button)", "check"],
 		],
 	},
 	{
-		id: "accessibility", title: "Accessibility", index: "10",
+		id: "accessibility", title: "Accessibility", index: "11",
+		help: "Contrast checks and helpers. Block publish when WCAG AA fails stops a theme with hard-to-read colours from going live.",
 		description: "WCAG checks, high contrast, large text, focus visibility, and colour-blind palettes.",
 		controls: [
 			["high_contrast", "High-contrast mode", "check"], ["large_text", "Large text mode", "check"],
@@ -148,7 +173,8 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "advanced", title: "Developer options", index: "11",
+		id: "advanced", title: "Developer options", index: "12",
+		help: "Custom CSS, JavaScript and rules for trusted administrators. A mistake here can break the Desk: use Profiles & deployment, Version history to restore a working theme.",
 		description: "Power tools for trusted administrators. Invalid rules can affect Desk functionality.",
 		controls: [
 			["custom_css", "Custom CSS", "code-css"], ["enable_custom_js", "Enable custom JavaScript", "check"],
@@ -158,11 +184,36 @@ solvronix_desk.theme_studio_sections = [
 		],
 	},
 	{
-		id: "operations", title: "Profiles & deployment", index: "12",
+		id: "operations", title: "Profiles & deployment", index: "13",
+		help: "Save and apply theme profiles, choose who gets which theme (users, roles, companies), restore an earlier version, schedule a theme, or clear the theme cache.",
 		description: "Presets, drafts, assignments, versions, import/export, scheduling, and cache controls.",
 		controls: [["operations", "Operations", "operations"]],
 	},
 ];
+
+/* Same list as theme_engine.SITE_POLICY_FIELDS: site rules a theme profile never changes. */
+solvronix_desk.SITE_POLICY_FIELDS = [
+	"display_names_enabled", "display_names", "hide_vendor_links",
+	"help_url", "support_url", "hide_powered", "progressive_forms",
+];
+
+/* Assignment pick-lists <-> the {target: profile id} maps the server stores. */
+solvronix_desk.assignment_map_to_rows = function (map) {
+	return Object.keys(map || {}).sort().map(function (target) {
+		return { target: target, profile: map[target] };
+	});
+};
+
+solvronix_desk.assignment_rows_to_map = function (rows) {
+	var map = {}, duplicate = "";
+	(rows || []).forEach(function (row) {
+		var target = String((row && row.target) || "").trim(), profile = String((row && row.profile) || "").trim();
+		if (!target || !profile) return;
+		if (Object.prototype.hasOwnProperty.call(map, target) && !duplicate) duplicate = target;
+		map[target] = profile;
+	});
+	return { map: map, duplicate: duplicate };
+};
 
 /* Built-in profiles introduced by the current major release ("New" badge). */
 var ST_NEW_PROFILES = ["builtin-workspace"];
@@ -224,7 +275,7 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 		this.dirty = false;
 		this.dragged = null;
 		this.state = null;
-		this.active_section = "colors";
+		this.active_section = this._requested_section() || "colors";
 		this.active_profile = "";
 		this.published_profile = "";
 		this.selected_inspector = null;
@@ -834,7 +885,10 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 			return '<section class="sts-section sts-control-panel' +
 				(section.id === self.active_section ? " active" : "") + '" data-section="' + section.id + '">' +
 				'<div class="sts-section-title"><span>' + section.index + "</span>" + __(section.title) +
-					'<button type="button" data-reset-section="' + section.id + '">' + __("Reset section") + "</button></div>" +
+					'<button type="button" data-reset-section="' + section.id + '">' + __("Reset section") + "</button>" +
+					(section.help ? '<button type="button" class="sts-help-toggle" data-section-help="' + section.id +
+						'" aria-expanded="false" title="' + __("What is this?") + '">?</button>' : "") + "</div>" +
+				(section.help ? '<div class="sts-help" data-help-for="' + section.id + '" hidden>' + __(section.help) + "</div>" : "") +
 				'<p class="sts-section-copy">' + __(section.description) + "</p>" +
 				section.controls.map(function (definition) { return self._render_control(definition); }).join("") +
 				(section.id === "workspace" ? self._chart_system_html() : "") +
@@ -1148,9 +1202,64 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 			return '<div class="sts-field sts-code-field"><label>' + label + '</label><textarea rows="12" id="sts-raw-theme-json" spellcheck="false">' +
 				this._esc(JSON.stringify(this.config, null, 2)) + '</textarea><button type="button" data-action="apply-raw-json">' + __("Apply raw theme JSON") + "</button></div>";
 		}
+		if (type === "site-switch") return this._site_switch_html(definition);
+		if (type === "heading") return '<div class="sts-subheading">' + label + "</div>";
 		if (type === "operations") return this._operations_html();
 		if (type === "name-map") return this._name_map_html(key, label);
 		return "";
+	}
+
+	/* A site switch saves on click (save_site_switch), not with Publish theme.
+	   definition: [key, label, "site-switch", what-changes note, needs the 16.50 dock] */
+	_site_switch_html(definition) {
+		var flags = (this.state && this.state.flags) || {}, key = definition[0];
+		// Frappe before 16.50 has no dock or module sidebars for these switches to change
+		var locked = !!definition[4] && flags.navigation_switches_supported === false;
+		/* a locked switch changes nothing on this Frappe, so it shows as off */
+		var on = !locked && (key === "show_announcements" ? flags[key] !== false : !!flags[key]);
+		var note = locked
+			? __("This needs Frappe 16.50 or newer, which added the dock and module sidebars.")
+			: __(definition[3]);
+		return '<div class="sts-site-switch' + (locked ? " is-locked" : "") + '">' +
+			'<label class="sts-check"><span>' + __(definition[1]) + '</span><input type="checkbox" data-site-switch="' + key + '"' +
+				(on ? " checked" : "") + (locked ? " disabled" : "") + "><i></i></label>" +
+			'<p class="sts-switch-note">' + note + "</p></div>";
+	}
+
+	_save_site_switch(input) {
+		var self = this, key = $(input).data("site-switch"), value = !!input.checked;
+		var menus = key === "grouped_finance_menus" || key === "show_erpnext_crm";
+		input.disabled = true;
+		frappe.call({
+			method: "solvronix_desk.theme_api.save_site_switch",
+			args: { name: key, value: value ? 1 : 0 },
+			callback: function (response) {
+				var flags = (response.message && response.message.flags) || {};
+				var now = key === "show_announcements" ? flags[key] !== false : !!flags[key];
+				input.disabled = false;
+				if (response.message) self.state.flags = flags;
+				if (now !== value) {
+					input.checked = now;
+					frappe.show_alert({ message: __("Not changed: the server kept the previous setting"), indicator: "red" }, 8);
+					return;
+				}
+				if (!menus) {
+					frappe.show_alert({ message: __("Saved"), indicator: "green" });
+				} else if (self.dirty) {
+					/* A reload would drop the unpublished edits */
+					frappe.show_alert({ message: __("Menus updated. Publish or discard your theme changes, then reload to see them."), indicator: "green" }, 8);
+				} else {
+					/* The menus come from the boot payload, so they need a reload. */
+					frappe.show_alert({ message: __("Menus updated, reloading…"), indicator: "green" });
+					setTimeout(function () { window.location.reload(); }, 600);
+				}
+			},
+			error: function () {
+				input.checked = !value;
+				input.disabled = false;
+				frappe.show_alert({ message: __("Not changed"), indicator: "red" }, 6);
+			},
+		});
 	}
 
 	/* App & module names: one row per rename, original name → your name.
@@ -2437,8 +2546,16 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 			$(this).toggleClass("is-expanded", event.type === "mouseenter");
 			self._restore_inspector_highlight();
 		});
+		this.$root.on("change", "[data-site-switch]", function () { self._save_site_switch(this); });
+		this.$root.on("click", "[data-section-help]", function () {
+			var id = $(this).data("section-help"), $box = self.$root.find('[data-help-for="' + id + '"]');
+			var open = $box.prop("hidden");
+			$box.prop("hidden", !open);
+			$(this).attr("aria-expanded", open ? "true" : "false");
+		});
 		this.$root.on("click", "[data-section-tab]", function () {
 			self.active_section = $(this).data("section-tab");
+			self._remember_section();
 			self.$root.find("[data-section-tab]").removeClass("active");
 			$(this).addClass("active");
 			self.$root.find(".sts-control-panel").removeClass("active")
@@ -2550,8 +2667,26 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 
 	_section_keys(sectionId) {
 		var section = solvronix_desk.theme_studio_sections.find(function (item) { return item.id === sectionId; });
-		return section ? section.controls.map(function (control) { return control[0]; })
-			.filter(function (key) { return key !== "operations" && key !== "raw_theme_json"; }) : [];
+		/* Site switches save on click and are not part of the theme, so Reset leaves them alone. */
+		return section ? section.controls
+			.filter(function (control) { return control[2] !== "site-switch" && control[2] !== "heading"; })
+			.map(function (control) { return control[0]; })
+			.filter(function (key) { return key && key !== "operations" && key !== "raw_theme_json"; }) : [];
+	}
+
+	/* /desk/theme-studio?section=menus opens that section; the URL follows the open tab. */
+	_requested_section() {
+		var id = "";
+		try { id = new URLSearchParams(window.location.search).get("section") || ""; } catch (e) { return ""; }
+		return solvronix_desk.theme_studio_sections.some(function (item) { return item.id === id; }) ? id : "";
+	}
+
+	_remember_section() {
+		try {
+			var url = new URL(window.location.href);
+			url.searchParams.set("section", this.active_section);
+			window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+		} catch (e) { /* the tab still switches */ }
 	}
 
 	_reset_section(sectionId) {
@@ -2647,10 +2782,17 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 				favicon: this.config.favicon,
 				tagline: this.config.tagline,
 			};
+			/* Site rules (app names, vendor links, help links) are not part of a look
+			   either: keep the site's own (theme_engine.SITE_POLICY_FIELDS). */
+			var sitePolicy = {};
+			solvronix_desk.SITE_POLICY_FIELDS.forEach(function (field) {
+				if (field in self.config) sitePolicy[field] = self._clone(self.config[field]);
+			});
 			this.config = this._clone(profile.config);
 			Object.keys(previousIdentity).forEach(function (field) {
 				if (!self.config[field]) self.config[field] = previousIdentity[field];
 			});
+			$.extend(this.config, sitePolicy);
 			this.active_profile = profile.id;
 			this.render();
 			this.changed();
@@ -2869,30 +3011,41 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 				{ fieldname: "allow_user_theme", fieldtype: "Check", label: __("Allow users to choose"), default: flags.allow_user_theme ? 1 : 0 },
 				{ fieldname: "theme_lock", fieldtype: "Check", label: __("Administrator theme lock"), default: flags.theme_lock ? 1 : 0 },
 				{ fieldname: "preview_admin_only", fieldtype: "Check", label: __("Administrator-only draft preview"), default: flags.preview_admin_only ? 1 : 0 },
-				{ fieldname: "show_announcements", fieldtype: "Check", label: __("Show feature announcements (e.g. \"New: Workspace Classic\")"), default: flags.show_announcements === false ? 0 : 1 },
-				{ fieldname: "grouped_finance_menus", fieldtype: "Check", label: __("Grouped finance menus (Invoicing, Banking, Taxes, Budget and Accounts Setup as separate modules)"), description: __("Applies to every user; the page reloads after saving."), default: flags.grouped_finance_menus ? 1 : 0 },
-				{ fieldname: "show_erpnext_crm", fieldtype: "Check", label: __("Show ERPNext CRM (Leads, Opportunities) in navigation"), description: __("Applies to every user; the page reloads after saving."), default: flags.show_erpnext_crm ? 1 : 0 },
+				{ fieldname: "menus_note", fieldtype: "HTML", options: '<p class="text-muted small">' +
+					__("The menu and announcement switches are now in Theme Studio → Navigation & menus.") + "</p>" },
 				{ fieldname: "reference", fieldtype: "HTML", options: profileReference },
-				{ fieldname: "users", fieldtype: "Code", label: __("User assignments (email → profile id JSON)"), options: "JSON", default: JSON.stringify(data.users || {}, null, 2) },
-				{ fieldname: "roles", fieldtype: "Code", label: __("Role assignments (role → profile id JSON)"), options: "JSON", default: JSON.stringify(data.roles || {}, null, 2) },
-				{ fieldname: "companies", fieldtype: "Code", label: __("Company assignments (company → profile id JSON)"), options: "JSON", default: JSON.stringify(data.companies || {}, null, 2) },
-			],
-			primary_action_label: __("Save assignments"),
-			primary_action: function (values) {
-				try {
-					var assignments = {
-						default: values.default || "",
-						users: JSON.parse(values.users || "{}"),
-						roles: JSON.parse(values.roles || "{}"),
-						companies: JSON.parse(values.companies || "{}"),
-					};
+				this._assignment_table("users", __("Users"), "User", __("User"), data.users, profileOptions),
+				this._assignment_table("roles", __("Roles"), "Role", __("Role"), data.roles, profileOptions),
+				this._assignment_table("companies", __("Companies"), "Company", __("Company"), data.companies, profileOptions),
+				],
+				primary_action_label: __("Save assignments"),
+				primary_action: function (values) {
+					var assignments = { default: values.default || "" }, problem = "";
+					["users", "roles", "companies"].forEach(function (name) {
+						var result = solvronix_desk.assignment_rows_to_map(values[name]);
+						assignments[name] = result.map;
+						if (result.duplicate && !problem) problem = __("{0} is listed twice", [frappe.utils.escape_html(result.duplicate)]);
+					});
+					if (problem) {
+						frappe.show_alert({ message: problem, indicator: "red" }, 6);
+						return;
+					}
 					self._save_assignments(assignments, values, dialog);
-				} catch (error) {
-					frappe.show_alert({ message: __("Invalid assignment JSON: ") + error.message, indicator: "red" }, 5);
-				}
-			},
+				},
 		});
 		dialog.show();
+	}
+
+	/* One pick-list per kind: who (Link) → which theme profile (Select). */
+	_assignment_table(fieldname, label, doctype, targetLabel, map, profileOptions) {
+		return {
+			fieldname: fieldname, fieldtype: "Table", label: label, in_place_edit: true,
+			data: solvronix_desk.assignment_map_to_rows(map),
+			fields: [
+				{ fieldname: "target", fieldtype: "Link", options: doctype, label: targetLabel, in_list_view: 1, reqd: 1 },
+				{ fieldname: "profile", fieldtype: "Select", options: profileOptions, label: __("Theme profile"), in_list_view: 1, reqd: 1 },
+			],
+		};
 	}
 
 	_save_assignments(assignments, flags, dialog) {
@@ -2907,33 +3060,15 @@ solvronix_desk.ThemeStudio = class ThemeStudio {
 					allow_user_theme: !!flags.allow_user_theme,
 					theme_lock: !!flags.theme_lock,
 					preview_admin_only: !!flags.preview_admin_only,
-					show_announcements: !!flags.show_announcements,
-					grouped_finance_menus: !!flags.grouped_finance_menus,
-					show_erpnext_crm: !!flags.show_erpnext_crm,
 				},
 			},
 			freeze: true,
 			callback: function (response) {
 				if (!response.message) return;
-				var before = self.state.flags || {};
-				var after = response.message.flags || {};
-				var menusChanged = !!before.grouped_finance_menus !== !!after.grouped_finance_menus ||
-					!!before.show_erpnext_crm !== !!after.show_erpnext_crm;
-				/* The server reports the menu state it ended with; say so when it differs from the ask. */
-				var menusMissed = !!after.grouped_finance_menus !== !!flags.grouped_finance_menus ||
-					!!after.show_erpnext_crm !== !!flags.show_erpnext_crm;
 				self.state = response.message;
 				dialog && dialog.hide();
 				self.render();
-				if (menusMissed) {
-					frappe.show_alert({ message: __("Theme assignments saved, but the menu layout was not changed"), indicator: "red" }, 8);
-				} else if (menusChanged) {
-					frappe.show_alert({ message: __("Menus updated, reloading…"), indicator: "green" });
-				} else {
-					frappe.show_alert({ message: __("Theme assignments saved"), indicator: "green" });
-				}
-				/* The menus come from the boot payload, so a changed menu layout needs a reload. */
-				if (menusChanged) setTimeout(function () { window.location.reload(); }, 600);
+				frappe.show_alert({ message: __("Theme assignments saved"), indicator: "green" });
 			},
 		});
 	}

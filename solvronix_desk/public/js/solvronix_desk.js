@@ -692,10 +692,26 @@
   /* ────────────────────────────────────────────────────────────────────────────
      9a. SETUP GUIDE BANNER (first-run, System Manager only)
   ──────────────────────────────────────────────────────────────────────────── */
+  /* Home and workspace pages only: on lists and forms the card pushed the data
+     below the fold, most of all on phones. */
+  function isSetupGuideRoute() {
+    var route = frappe.get_route ? frappe.get_route() : [];
+    var first = (route && route[0]) || "";
+    return !first || first === "smart-home" || first === "Workspaces";
+  }
+
   function injectSetupGuide() {
     /* Only System Manager */
     if (!frappe.user_roles || !frappe.user_roles.includes("System Manager")) return;
-    if (document.getElementById("st-setup-guide")) return;
+    var existing = document.getElementById("st-setup-guide");
+    var page = (frappe.container && frappe.container.page) || document;
+    if (!isSetupGuideRoute()) {
+      if (existing) existing.remove();
+      return;
+    }
+    /* Already on this page: keep it. On another (hidden) page: move it here. */
+    if (existing && page !== document && page.contains(existing)) return;
+    if (existing) existing.remove();
 
     var b = frappe.boot || {};
     var branding = b.st_branding || {};
@@ -711,6 +727,7 @@
     var step1done = !!branding.company_name;
     var step2done = !!brand;
     var step3done = !!branding.logo;
+    var stepsDone = (step1done ? 1 : 0) + (step2done ? 1 : 0) + (step3done ? 1 : 0);
 
     /* Auto-dismiss once everything is configured */
     if (step1done && step2done && step3done) {
@@ -735,9 +752,16 @@
         '<div class="st-sg-actions">' +
           '<a href="/desk/theme-studio" class="st-sg-open-btn">' + frappe._("Open Theme Studio") + ' &rarr;</a>' +
         "</div>" +
+        /* Phones show only this line (see the phone block in solvronix_desk.css) */
+        '<div class="st-sg-compact">' +
+          frappe._("Setup {0} of 3", [stepsDone]) + ' &middot; ' +
+          '<a href="/desk/theme-studio">' + frappe._("Open Theme Studio") + "</a>" +
+        "</div>" +
       "</div>";
 
-    var target = document.querySelector(".layout-main-section-wrapper") ||
+    var target = page.querySelector(".layout-main-section-wrapper") ||
+                 page.querySelector(".layout-main") ||
+                 document.querySelector(".layout-main-section-wrapper") ||
                  document.querySelector(".layout-main");
     if (!target) return;
     target.insertAdjacentHTML("afterbegin", html);
@@ -1041,7 +1065,8 @@
                  '<div class="st-ud-apps-grid">';
       appNames.forEach(function (name) {
         var meta = APP_META[name] || {};
-        var title = meta.title || name.replace(/_/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        /* __() so App & module names apply here too */
+        var title = __(meta.title || name.replace(/_/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }));
         var color = meta.color || "#6b7280";
         var letter = title.charAt(0).toUpperCase();
         var ver = versions[name] || "";

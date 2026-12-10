@@ -797,3 +797,24 @@
 .sts-viewer-note[hidden] { display: none; }
 .sts-viewer-note span { flex: 1 1 320px; min-width: 0; }
 .sts-viewer-note button { height: 30px; padding: 0 12px; border: 1px solid #c98a55; border-radius: 6px; background: #fff; color: #8a4b22; font-size: 12px; font-weight: 650; white-space: nowrap; }
+
+/* ── Navigation & menus: site switches, sub-heading, section help ── */
+.sts-section-title > .sts-help-toggle {
+	margin-left: 6px; width: 18px; height: 18px; padding: 0; border-radius: 50%;
+	border: 1px solid var(--border-color); background: var(--control-bg); color: var(--text-muted);
+	font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+}
+.sts-section-title > .sts-help-toggle[aria-expanded="true"] { background: var(--primary); border-color: var(--primary); color: var(--neutral-white, var(--fg-color)); }
+.sts-help {
+	margin: -6px 0 14px; padding: 9px 11px; border-radius: 7px;
+	border: 1px solid var(--border-color); background: var(--subtle-fg, var(--control-bg));
+	color: var(--text-color); font-size: 11px; line-height: 1.5;
+}
+.sts-site-switch { margin: 0 0 14px; }
+.sts-site-switch .sts-check { margin-bottom: 3px; }
+.sts-switch-note { margin: 0; color: var(--text-muted); font-size: 10px; line-height: 1.45; }
+.sts-site-switch.is-locked .sts-check { opacity: .55; cursor: not-allowed; }
+.sts-subheading {
+	margin: 18px 0 10px; padding-top: 12px; border-top: 1px solid var(--border-color);
+	color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}

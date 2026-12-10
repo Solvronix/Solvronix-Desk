@@ -56,13 +56,13 @@ class AnnouncementAudienceTest(unittest.TestCase):
 
 
 class ReleaseWiringTest(unittest.TestCase):
-    def test_version_is_3_3_0_everywhere(self):
+    def test_version_is_3_4_0_everywhere(self):
         init = (APP / "__init__.py").read_text(encoding="utf-8")
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn('__version__ = "3.3.0"', init)
-        self.assertIn('app_version = "3.3.0"', hooks)
-        self.assertTrue(changelog.split("\n## ", 2)[1].startswith("[3.3.0]"))
+        self.assertIn('__version__ = "3.4.0"', init)
+        self.assertIn('app_version = "3.4.0"', hooks)
+        self.assertTrue(changelog.split("\n## ", 2)[1].startswith("[3.4.0]"))
 
     def test_change_log_folders_hold_only_markdown(self):
         # Frappe parses every file name under change_log/v<major>/ as a version
@@ -92,7 +92,7 @@ class ReleaseWiringTest(unittest.TestCase):
         studio = (APP / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
         self.assertIn("bootinfo.st_announcements = announcements.pending_for(", boot)
         self.assertIn('"show_announcements": announcements.enabled()', api)
-        self.assertIn("show_announcements: !!flags.show_announcements", studio)
+        self.assertIn('["show_announcements", "Show feature announcements", "site-switch"', studio)
         self.assertIn("_load_requested_profile()", studio)
 
     def test_announcement_css_uses_variables_only(self):

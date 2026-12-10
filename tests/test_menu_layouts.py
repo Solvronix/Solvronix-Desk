@@ -3,6 +3,7 @@
 from pathlib import Path
 import importlib.util
 import json
+import re
 import unittest
 
 
@@ -142,7 +143,11 @@ class CrmDockTest(unittest.TestCase):
         self.assertIn('"show_erpnext_crm": menu_layouts.crm_shown()', api)
         self.assertIn("menu_layouts.set_crm_shown(wanted)", api)
         setup = (ROOT / "solvronix_desk" / "setup.py").read_text(encoding="utf-8")
-        self.assertLess(setup.index("apply_if_possible()"), setup.index("show_crm_if_possible()"))
+        self.assertIn("menu_layouts.install_defaults()", setup)
+        self.assertIn("menu_layouts.finish_pending_defaults()", setup)
+        layouts = (ROOT / "solvronix_desk" / "menu_layouts.py").read_text(encoding="utf-8")
+        body = layouts[layouts.index("def install_defaults"):]
+        self.assertLess(body.index("apply_if_possible()"), body.index("show_crm_if_possible()"))
 
 
 class WiringTest(unittest.TestCase):
@@ -151,10 +156,119 @@ class WiringTest(unittest.TestCase):
         self.assertIn("menu_layouts.set_layout(", api)
         self.assertIn('"grouped_finance_menus": menu_layouts.current_layout()', api)
         studio = (ROOT / "solvronix_desk" / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
-        self.assertIn('fieldname: "grouped_finance_menus"', studio)
+        self.assertIn('["grouped_finance_menus", "Grouped finance menus", "site-switch"', studio)
+        self.assertIn('["show_erpnext_crm", "Show ERPNext CRM in navigation", "site-switch"', studio)
         setup = (ROOT / "solvronix_desk" / "setup.py").read_text(encoding="utf-8")
-        self.assertIn("menu_layouts.apply_if_possible()", setup)
-        self.assertIn("grouped_finance_menus: !!flags.grouped_finance_menus", studio)
+        self.assertIn("menu_layouts.install_defaults()", setup)
+
+
+class OldFrappeTest(unittest.TestCase):
+    """Frappe 16.0 - 16.49 has no Sidebar, Custom Sidebar or Dock doctype."""
+
+    class Thrown(Exception):
+        pass
+
+    def fake_frappe(self, doctypes):
+        test = self
+
+        class DB:
+            def exists(self, doctype, name=None):
+                if doctype == "DocType":
+                    return name in doctypes
+                raise AssertionError("queried a table this Frappe does not have: " + doctype)
+
+        class Defaults:
+            values = {}
+
+            def get_global_default(self, key):
+                return self.values.get(key)
+
+            def set_global_default(self, key, value):
+                self.values[key] = value
+
+            def clear_default(self, key):
+                self.values.pop(key, None)
+
+        class Frappe:
+            db = DB()
+            defaults = Defaults()
+            logged = []
+
+            def only_for(self, role):
+                pass
+
+            def throw(self, message, title=None):
+                raise test.Thrown(message)
+
+            def log_error(self, *args, **kwargs):
+                self.logged.append(args)
+
+        return Frappe()
+
+    def run_with(self, doctypes, fn, *args):
+        fake = self.fake_frappe(doctypes)
+        original = ML._frappe
+        ML._frappe = lambda: fake
+        try:
+            return fn(*args), fake
+        finally:
+            ML._frappe = original
+
+    def test_install_on_old_frappe_waits_then_applies_once_on_16_50(self):
+        calls = []
+        saved = ML.apply_if_possible, ML.show_crm_if_possible
+        ML.apply_if_possible = lambda: calls.append("grouped")
+        ML.show_crm_if_possible = lambda: calls.append("crm")
+        try:
+            fake = self.fake_frappe(set())
+            fake.defaults.values = {}
+            original = ML._frappe
+            ML._frappe = lambda: fake
+            try:
+                self.assertFalse(ML.install_defaults())
+                self.assertEqual(calls, [])
+                self.assertEqual(fake.defaults.values.get(ML.PENDING_KEY), "1")
+                self.assertFalse(ML.finish_pending_defaults())  # still old Frappe
+                self.assertEqual(calls, [])
+                fake.db.exists = lambda doctype, name=None: doctype == "DocType" and name in {"Sidebar", "Custom Sidebar", "Dock"}
+                self.assertTrue(ML.finish_pending_defaults())  # Frappe upgraded to 16.50+
+                self.assertEqual(calls, ["grouped", "crm"])
+                self.assertIsNone(fake.defaults.values.get(ML.PENDING_KEY))
+                self.assertFalse(ML.finish_pending_defaults())  # only once
+                self.assertEqual(calls, ["grouped", "crm"])
+            finally:
+                ML._frappe = original
+        finally:
+            ML.apply_if_possible, ML.show_crm_if_possible = saved
+
+    def test_crm_default_is_not_set_on_old_frappe(self):
+        result, fake = self.run_with(set(), ML.show_crm_if_possible)
+        self.assertFalse(result)
+        self.assertIsNone(fake.defaults.values.get(ML.CRM_SHOW_KEY))
+
+    def test_supported_needs_all_three_doctypes(self):
+        self.assertFalse(self.run_with(set(), ML.supported)[0])
+        self.assertFalse(self.run_with({"Sidebar", "Dock"}, ML.supported)[0])
+        self.assertTrue(self.run_with({"Sidebar", "Custom Sidebar", "Dock"}, ML.supported)[0])
+
+    def test_install_skips_quietly(self):
+        result, fake = self.run_with(set(), ML.apply_if_possible)
+        self.assertFalse(result)
+        self.assertEqual(fake.logged, [])
+
+    def test_switching_on_explains_the_needed_version(self):
+        for fn, args in ((ML.apply, ()), (ML.set_crm_shown, (True,))):
+            with self.assertRaises(self.Thrown) as raised:
+                self.run_with(set(), fn, *args)
+            self.assertIn("16.50", str(raised.exception))
+
+    def test_studio_locks_both_switches(self):
+        api = (ROOT / "solvronix_desk" / "theme_api.py").read_text(encoding="utf-8")
+        self.assertIn('"navigation_switches_supported": menu_layouts.supported()', api)
+        studio = (ROOT / "solvronix_desk" / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")
+        self.assertIn("flags.navigation_switches_supported === false", studio)
+        # both menu switches carry the "needs the 16.50 dock" marker; announcements does not
+        self.assertEqual(len(re.findall(r'"site-switch",\n[^\n]*, true\]', studio)), 2)
 
 
 if __name__ == "__main__":

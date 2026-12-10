@@ -18,6 +18,16 @@
   transition: background 150ms;
 }
 
+#st-notif-bell .st-notif-icon {
+  display: inline-flex;
+}
+#st-notif-bell .st-notif-icon .icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  color: inherit;
+}
+
 #st-notif-bell:hover {
   background: rgba(255,255,255,0.12);
   color: #fff;
