@@ -32,7 +32,7 @@ IDENTITY_FIELDS = ("company_logo", "app_title", "favicon", "tagline")
 # personal profile cannot drop the site's app names or bring vendor links back.
 SITE_POLICY_FIELDS = (
     "display_names_enabled", "display_names", "hide_vendor_links",
-    "help_url", "support_url", "hide_powered", "progressive_forms",
+    "help_url", "support_url", "hide_powered", "progressive_forms", "flow_hide_apps",
 )
 
 
@@ -137,6 +137,8 @@ DEFAULT_CONFIG = {
     # Your own names for apps and modules ("ERPNext" -> "Acme ERP"); empty = no change
     "display_names_enabled": True,
     "display_names": [],
+    # The assistant page (/flow) lists only Desk in its Apps menu, not every installed app
+    "flow_hide_apps": True,
     # Optional Desk features (stored in the same published Studio payload)
     "enable_command_palette": True,
     "enable_smart_home": True,
@@ -204,7 +206,7 @@ BOOL_FIELDS = {
     "enable_smart_home", "grid_row_slide_panel", "activity_panel",
     "stat_buttons", "dashboard_filter",
     "quick_entry_save_new", "invoice_tabs", "hide_vendor_links",
-    "display_names_enabled", "progressive_forms",
+    "display_names_enabled", "progressive_forms", "flow_hide_apps",
 }
 INT_RANGES = {
     "sidebar_width": (200, 360),

@@ -5,7 +5,8 @@
 the page title, the sidebar header and the logo. Like Frappe's own Flow launcher
 (``frappe.flow.launcher.add_to_page``), an ``after_request`` hook adds a small
 script to the page that applies the admin's App & module names, favicon and,
-with "Hide Frappe links" on, the brand logo in place of Frappe's.
+with "Hide Frappe links" on, the brand logo in place of Frappe's. With "Hide
+installed apps" on (the default) the page's Apps menu lists only Desk.
 
 Older Frappe has no /flow page, so the path check never matches and nothing runs.
 """
@@ -15,7 +16,7 @@ import json
 import frappe
 
 FLOW_ROOT = "flow"
-SCRIPT = "/assets/solvronix_desk/js/flow_branding.js?v=2"
+SCRIPT = "/assets/solvronix_desk/js/flow_branding.js?v=3"
 
 
 def is_flow_page(request, response):
@@ -29,6 +30,12 @@ def is_flow_page(request, response):
     )
 
 
+def hide_apps(config):
+    """On unless an administrator switched it off (an explicit 0/False, never a missing key)."""
+    value = (config or {}).get("flow_hide_apps", True)
+    return value not in (False, 0, "0", "false", "False")
+
+
 def page_config(config):
     """What the page script needs; empty when there is nothing to change."""
     from solvronix_desk import display_names, theme_engine, white_label
@@ -40,8 +47,9 @@ def page_config(config):
         # /flow needs a login, so a /private/ logo loads there too
         "logo": theme_engine.clean_url(config.get("company_logo")) or "",
         "favicon": theme_engine.clean_url(config.get("favicon")) or "",
+        "hide_apps": hide_apps(config),
     }
-    if not (data["names"] or data["favicon"] or (data["hide_vendor_links"] and data["logo"])):
+    if not (data["names"] or data["favicon"] or data["hide_apps"] or (data["hide_vendor_links"] and data["logo"])):
         return {}
     return data
 
@@ -51,7 +59,8 @@ def inject(html, data):
     if not body_end:
         return None
     payload = json.dumps(data).replace("</", "<\\/")
-    script = '<script>window.st_flow_brand = {0};</script><script src="{1}" defer></script>'.format(payload, SCRIPT)
+    # Not deferred: it must wrap fetch before Frappe's island module (deferred) asks for the apps
+    script = '<script>window.st_flow_brand = {0};</script><script src="{1}"></script>'.format(payload, SCRIPT)
     return head + script + body_end + tail
 
 

@@ -24,6 +24,16 @@ The names show in the sidebar, app switcher, apps screen, dock, browser tab, the
 
 ![The assistant page with your own name](screenshots/theme-studio/tasks/04-flow-with-your-name.png)
 
+### Hide your installed apps on the assistant page
+
+Frappe's assistant page (`/flow`, Frappe 16.60 and newer) has an **Apps** menu under your app name in its top-left corner. By default it lists every installed app. With **Hide installed apps on the assistant page (/flow)** on (the default), that menu offers only **Desk**, so people can go back without seeing ERPNext, Frappe HR or the other apps.
+
+1. Open **03 Navigation & menus**.
+2. Turn **Hide installed apps on the assistant page (/flow)** on or off.
+3. Click **Publish theme**, then reload `/flow`.
+
+![The assistant page's Apps menu with only Desk](screenshots/theme-studio/tasks/05-flow-apps-menu.png)
+
 ### Change the finance menus
 
 In **03 Navigation & menus**, click **Grouped finance menus**. It saves at once and the page reloads:
@@ -99,7 +109,7 @@ The first-run setup card shows as one line on home and workspace pages, and neve
 
 ### Navigation & menus
 
-Switches at the top save the moment you click them and apply to every user. **App & module names** and **Collapse optional fields on saved forms** apply when you publish the theme. See [Rename your apps and modules](#rename-your-apps-and-modules) and [Change the finance menus](#change-the-finance-menus).
+Switches at the top save the moment you click them and apply to every user. **App & module names**, **Collapse optional fields on saved forms** and **Hide installed apps on the assistant page (/flow)** apply when you publish the theme. See [Rename your apps and modules](#rename-your-apps-and-modules), [Change the finance menus](#change-the-finance-menus) and [Hide your installed apps on the assistant page](#hide-your-installed-apps-on-the-assistant-page).
 
 ![Navigation & menus controls](screenshots/theme-studio/tasks/01-navigation-and-menus.png)
 

@@ -1,4 +1,4 @@
-"""3.4.0: /flow branding, the Navigation & menus site switches, list right column, setup card.
+"""3.4.0/3.4.1: /flow branding (3.4.1: hide installed apps), the Navigation & menus site switches, list right column, setup card.
 
 No Frappe needed: frappe is stubbed, and the browser-side parts are checked as source.
 """
@@ -85,8 +85,27 @@ class FlowBrandingTest(unittest.TestCase):
             self.assertFalse(self.fb.is_flow_page(request, response), request.path)
 
     def test_config_is_empty_when_nothing_would_change(self):
-        self.assertEqual(self.fb.page_config({"hide_vendor_links": 0}), {})
-        self.assertEqual(self.fb.page_config({"display_names_enabled": 0, "display_names": [{"original": "Flow", "name": "Ava"}]}), {})
+        off = {"hide_vendor_links": 0, "flow_hide_apps": 0}
+        self.assertEqual(self.fb.page_config(off), {})
+        self.assertEqual(self.fb.page_config(dict(off, display_names_enabled=0, display_names=[{"original": "Flow", "name": "Ava"}])), {})
+
+    def test_installed_apps_are_hidden_unless_switched_off(self):
+        """3.4.1: on by default, so the script runs for it alone; only an explicit false turns it off."""
+        self.assertTrue(self.fb.hide_apps({}))
+        self.assertTrue(self.fb.hide_apps(None))
+        data = self.fb.page_config({"hide_vendor_links": 0})
+        self.assertEqual(data["hide_apps"], True)
+        self.assertEqual(data["names"], {})
+        for off in (False, 0, "0", "false"):
+            self.assertFalse(self.fb.hide_apps({"flow_hide_apps": off}), off)
+        self.assertFalse(self.fb.page_config({"flow_hide_apps": False, "favicon": "/files/f.png"})["hide_apps"])
+
+    def test_script_loads_before_the_island_module(self):
+        """Not deferred: fetch must be wrapped before Flow's island asks for the apps."""
+        html = self.fb.inject(PAGE, {"hide_apps": True})
+        self.assertIn('<script src="{0}"></script>'.format(self.fb.SCRIPT), html)
+        self.assertNotIn("defer", html)
+        self.assertIn("flow_branding.js?v=3", self.fb.SCRIPT)
 
     def test_config_carries_names_and_logo(self):
         data = self.fb.page_config({

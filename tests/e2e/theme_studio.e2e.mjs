@@ -169,7 +169,7 @@ try {
 	await wait(200);
 	const helpClosed = await run(`return document.querySelector('[data-help-for="menus"]').hidden`);
 	check("Section help opens and closes", helpOpen && helpClosed);
-	const notes = await run(`return Array.from(document.querySelectorAll('.sts-control-panel[data-section="menus"] .sts-switch-note')).map(n=>n.innerText.trim()).filter(Boolean).length`);
+	const notes = await run(`return Array.from(document.querySelectorAll('.sts-control-panel[data-section="menus"] [data-site-switch]')).map(i=>(i.closest('.sts-site-switch').querySelector('.sts-switch-note')||{}).innerText||'').map(t=>t.trim()).filter(Boolean).length`);
 	check("Every menu switch says what it changes", notes === 3, notes + " notes");
 
 	if (start.navigation_switches_supported === false) {
@@ -231,6 +231,11 @@ try {
 } catch (error) {
 	check("Test run finished", false, String(error).slice(0, 300));
 } finally {
+	// the page ends with the studio: no blank space to scroll into below it (3.4.1 fix)
+	const height = await run(`return { page: document.scrollingElement.scrollHeight, view: innerHeight }`);
+	check("No blank space below the studio", height.page <= height.view + 2, JSON.stringify(height));
+	const columns = await run(`const a = document.querySelector(".sts-controls").getBoundingClientRect(), w = document.querySelector(".sts-workbench").getBoundingClientRect(); return { controls: Math.round(a.bottom), preview: Math.round(w.bottom) }`);
+	check("Settings column ends with the preview", Math.abs(columns.controls - columns.preview) <= 1, JSON.stringify(columns));
 	check("No page script errors", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
 	const failed = results.filter((r) => !r.ok).length;
 	console.log(`\n${results.length - failed}/${results.length} passed`);

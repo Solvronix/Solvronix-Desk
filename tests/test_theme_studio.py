@@ -247,7 +247,7 @@ class ThemeStudioTest(unittest.TestCase):
 
     def test_assets_are_versioned(self):
         hooks = HOOKS.read_text(encoding="utf-8")
-        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=24", hooks)
+        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=26", hooks)
         self.assertIn("/assets/solvronix_desk/js/command_palette.js?v=11", hooks)
         self.assertIn("/assets/solvronix_desk/js/dark_mode.js?v=12", hooks)
         self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=75", hooks)
@@ -352,6 +352,23 @@ class ThemeStudioTest(unittest.TestCase):
 
         self.assertIn("var previousIdentity = {", js)
         self.assertIn("if (!self.config[field]) self.config[field] = previousIdentity[field];", js)
+
+
+class StudioPageHeightTest(unittest.TestCase):
+    def test_hidden_checkboxes_stay_inside_the_settings_column(self):
+        """3.4.1: an absolute input needs a positioned .sts-check, or it stretches the page with blank space."""
+        css = (ROOT / "solvronix_desk" / "public" / "css" / "theme_studio.css").read_text(encoding="utf-8")
+        block = css[css.index("\n.sts-check {"):]
+        block = block[:block.index("}")]
+        self.assertIn("position: relative", block)
+        self.assertIn(".sts-check input { position: absolute;", css)
+
+    def test_settings_column_is_as_tall_as_the_preview(self):
+        """3.4.1: no fixed max-height; side by side, contain: size lets the row follow the preview."""
+        css = (ROOT / "solvronix_desk" / "public" / "css" / "theme_studio.css").read_text(encoding="utf-8")
+        block = css[css.index("\n.sts-controls {"):]
+        self.assertNotIn("max-height", block[:block.index("}")])
+        self.assertIn("@media (min-width: 761px) {\n\t.sts-controls { contain: size; }", css)
 
 
 if __name__ == "__main__":
