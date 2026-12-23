@@ -902,6 +902,100 @@ def _readable_on(foreground, background, minimum=4.5):
     return "#FFFFFF"
 
 
+def _text_shade(color, backgrounds, minimum=4.5):
+    """Return `color`, moved towards black or white only as far as needed to
+    read as text on every one of the hex `backgrounds`."""
+    if not HEX_COLOR.fullmatch(str(color or "")):
+        return color
+    backgrounds = [value for value in backgrounds if HEX_COLOR.fullmatch(str(value or ""))]
+    if not backgrounds:
+        return color
+    average = sum(relative_luminance(value) for value in backgrounds) / len(backgrounds)
+    target = "#000000" if average > 0.18 else "#FFFFFF"
+    for step in range(21):
+        candidate = mix_hex(target, color, step / 20)
+        if all(contrast_ratio(candidate, value) >= minimum for value in backgrounds):
+            return candidate
+    return target
+
+
+def _label_on(fill):
+    """Dark or white label for a button, badge or avatar filled with `fill`,
+    whichever reads better (fills may shade to a slightly darker end)."""
+    if not HEX_COLOR.fullmatch(str(fill or "")):
+        return "#FFFFFF"
+    ends = (fill, mix_hex(fill, "#000000", 0.85))
+    return max(("#19202D", "#FFFFFF"), key=lambda label: min(contrast_ratio(label, end) for end in ends))
+
+
+def _accent_gradient(accent):
+    """Accent button fill. It shades to a darker end unless a dark label would
+    stop reading there; then it stays flat."""
+    end = mix_hex(accent, "#000000", 0.85)
+    if contrast_ratio(_label_on(accent), end) < 4.5:
+        end = accent
+    return f"linear-gradient(135deg, {accent} 0%, {end} 100%)"
+
+
+def text_colors(config, surface):
+    """Accent and status colours as text in one colour mode. The colours
+    themselves are chosen for fills and stripes; as text they must read on the
+    page, on cards and on their own 12% tint (pills, badges, hovers)."""
+    def shade(color):
+        card = surface["card_background"]
+        backgrounds = [card] + [surface[key] for key in (
+            "page_background", "row_hover_color", "readonly_background", "table_header_color")]
+        if HEX_COLOR.fullmatch(str(color or "")) and HEX_COLOR.fullmatch(str(card or "")):
+            backgrounds.append(mix_hex(color, card, 0.14))
+        # Frappe fades some links and pills a little; dark mode has less room for it.
+        dark = (_hex_luminance(card) or 0) < 0.18 and HEX_COLOR.fullmatch(str(card or ""))
+        return _text_shade(color, backgrounds, 5.2 if dark else 4.5)
+
+    # High Contrast's yellow accent is a fill; its links have their own colour.
+    accent = surface["link_color"] if config["high_contrast"] else config["accent_color"]
+    return {
+        "--st-on-accent": _label_on(config["accent_color"]),
+        "--st-on-brand": _label_on(config["brand_color"]),
+        "--st-primary-gradient": _accent_gradient(config["accent_color"]),
+        "--st-dark": _text_shade(config["brand_color"], ["#FFFFFF"]),
+        "--st-dark-mid": mix_hex(_text_shade(config["brand_color"], ["#FFFFFF"]), "#000000", 0.85),
+        "--st-accent-text": shade(accent),
+        "--st-brand-text": shade(config["brand_color"]),
+        "--st-success-text": shade(config["success_color"]),
+        "--st-warning-text": shade(config["warning_color"]),
+        "--st-error-text": shade(config["error_color"]),
+        "--st-info-text": shade(config["info_color"]),
+    }
+
+
+def _light_sidebar_foreground(config, surface):
+    """Sidebar text and icon in light mode: the theme's own colours when they
+    read on the sidebar, else the standard dark pair, else plain contrast."""
+    background = surface["sidebar_background"]
+    if not HEX_COLOR.fullmatch(str(background or "")):
+        return "#19202D", "#697386"
+
+    def pick(own, standard, minimum):
+        for color in (own, standard):
+            if HEX_COLOR.fullmatch(str(color or "")) and contrast_ratio(color, background) >= minimum:
+                return color
+        return contrast_text(background)
+
+    text = pick(config["sidebar_text_color"], "#19202D", 4.5)
+    icon = pick(config["sidebar_icon_color"], "#697386", 4.5)
+    # the icon rail's module strip is a slightly darker shade of the sidebar
+    return text, _text_shade(icon, [background, mix_hex(text, background, 0.06)])
+
+
+def _rail_active_text(config, sidebar_background, fallback):
+    """The icon rail's active colour, readable as a label on the sidebar."""
+    background = sidebar_background if HEX_COLOR.fullmatch(str(sidebar_background or "")) else fallback
+    return _text_shade(
+        config["icon_rail_active_color"] or config["accent_color"],
+        [background, mix_hex(contrast_text(background), background, 0.06)],
+    )
+
+
 def resolve_mode_surface(config, dark):
     """Fit the palette to one colour mode, keeping administrator edits that
     already suit it and replacing values that would be unreadable there."""
@@ -1038,6 +1132,16 @@ def render_css(config, enabled=True):
     dark_sidebar_text = dark_surface["sidebar_text_color"] or dark_sidebar_auto
     dark_sidebar_icon = dark_surface["sidebar_icon_color"] or dark_sidebar_text
     dark_toolbar_text = dark_surface["toolbar_text_color"] or dark_toolbar_auto
+    for surface in (light_surface, dark_surface):
+        surface["muted_text_color"] = _text_shade(surface["muted_text_color"], [
+            surface[key] for key in ("card_background", "page_background", "table_header_color", "readonly_background")
+        ])
+        surface["link_color"] = _text_shade(surface["link_color"], [
+            surface[key] for key in ("card_background", "page_background", "input_background", "readonly_background")
+        ], 4.8)
+    light_sidebar_text, light_sidebar_icon = _light_sidebar_foreground(config, light_surface)
+    light_text_colors = "\n".join(f"  {name}: {value};" for name, value in text_colors(config, light_surface).items())
+    dark_text_colors = "\n".join(f"  {name}: {value};" for name, value in text_colors(config, dark_surface).items())
     shadows = shadow_values(config["shadow_style"])
     palette = config["chart_palette"]
     font_family = config["font_family"].replace('"', "").replace("'", "")
@@ -1171,9 +1275,11 @@ html:not([data-theme="dark"]) {{
   --st-toolbar-bg: {light_surface["navbar_background"]};
   --st-toolbar-text: {contrast_text(light_surface["navbar_background"])};
   --st-sidebar-bg: {light_surface["sidebar_background"]};
-  --st-sidebar-text: #19202D;
-  --st-sidebar-icon: #697386;
-  --st-sidebar-text-muted: #697386;
+  --st-sidebar-text: {light_sidebar_text};
+  --st-sidebar-icon: {light_sidebar_icon};
+  --st-sidebar-text-muted: {light_sidebar_icon};
+  --st-rail-label-active: {_rail_active_text(config, light_surface["sidebar_background"], "#FFFFFF")};
+{light_text_colors}
   --st-sidebar-hover: {light_surface["sidebar_hover_color"]};
   --st-sidebar-hover-text: {contrast_text(light_surface["sidebar_hover_color"])};
   --st-page-bg: {light_surface["page_background"]};
@@ -1205,6 +1311,11 @@ html:not([data-theme="dark"]) {{
   --input-bg: {light_surface["input_background"]};
   --text-color: {light_surface["text_color"]};
   --text-muted: {light_surface["muted_text_color"]};
+  --ink-gray-5: {light_surface["muted_text_color"]};
+  --ink-gray-4: {light_surface["muted_text_color"]};
+  --text-extra-muted: {light_surface["muted_text_color"]};
+  --disabled-text-color: {light_surface["muted_text_color"]};
+  --placeholder-color: {light_surface["muted_text_color"]};
   --border-color: {light_surface["border_color"]};
 }}
 """
@@ -1222,6 +1333,8 @@ html:not([data-theme="dark"]) {{
 }}
 {light_mode_override}
 html[data-theme="dark"] {{
+{dark_text_colors}
+  --st-rail-label-active: {_rail_active_text(config, dark_surface["sidebar_background"], mix_hex(config["brand_color"], "#121826", 0.32))};
   --st-sidebar-bg: {dark_surface["sidebar_background"]};
   --st-sidebar-text: {dark_sidebar_text};
   --st-sidebar-icon: {dark_sidebar_icon};
@@ -1390,19 +1503,19 @@ body.st-has-toolbar .page-container {{ padding-top: var(--st-header-height) !imp
 .indicator.blue,.indicator.cyan,.indicator-pill.blue,.indicator-pill.cyan,.badge-info,.alert-info {{ --indicator-color: var(--st-info); }}
 .indicator-pill.green,.badge-success {{
   background-color: color-mix(in srgb,var(--st-success) 12%,transparent) !important;
-  color: var(--st-success) !important;
+  color: var(--st-success-text) !important;
 }}
 .indicator-pill.orange,.indicator-pill.yellow,.badge-warning {{
   background-color: color-mix(in srgb,var(--st-warning) 12%,transparent) !important;
-  color: var(--st-warning) !important;
+  color: var(--st-warning-text) !important;
 }}
 .indicator-pill.red,.badge-danger {{
   background-color: color-mix(in srgb,var(--st-error) 12%,transparent) !important;
-  color: var(--st-error) !important;
+  color: var(--st-error-text) !important;
 }}
 .indicator-pill.blue,.indicator-pill.cyan,.badge-info {{
   background-color: color-mix(in srgb,var(--st-info) 12%,transparent) !important;
-  color: var(--st-info) !important;
+  color: var(--st-info-text) !important;
 }}
 body:has(.for-login),body:has(.for-forgot),body:has(.for-email-login) {{
   background-color: var(--st-login-bg) !important; {bg_image}

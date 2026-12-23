@@ -59,3 +59,44 @@ test("no route does nothing", () => {
   assert.equal(compat.openRoute(""), false);
   assert.deepEqual(calls, []);
 });
+
+test("the Flow panel's open state is mirrored on <html> (issue #39)", () => {
+  const classes = new Set();
+  const attrs = new Set(["inert"]);
+  const panel = { hasAttribute: (name) => attrs.has(name) };
+  const host = { shadowRoot: { querySelector: (sel) => (sel === ".panel" ? panel : null) } };
+  let present = false;
+  const observers = [];
+  class MutationObserver {
+    constructor(cb) { this.cb = cb; observers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() { this.off = true; }
+  }
+  const document = {
+    body: {},
+    documentElement: {
+      setAttribute() {},
+      classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) },
+    },
+    querySelector: (sel) => (sel === "flow-launcher" && present ? host : null),
+  };
+  const window = {};
+  const frappe = { ui: {}, app: {} };
+  window.frappe = frappe;
+  vm.runInContext(fs.readFileSync(modulePath, "utf8"),
+    vm.createContext({ window, document, frappe, console, MutationObserver }));
+
+  // the deferred launcher adds its host later
+  assert.equal(classes.has("st-flow-open"), false);
+  present = true;
+  observers[0].cb();
+  assert.equal(observers[0].off, true);
+  assert.equal(classes.has("st-flow-open"), false, "closed panel is inert");
+  const panelObserver = observers.find((o) => o.target === panel);
+  attrs.delete("inert");
+  panelObserver.cb();
+  assert.equal(classes.has("st-flow-open"), true);
+  attrs.add("inert");
+  panelObserver.cb();
+  assert.equal(classes.has("st-flow-open"), false);
+});

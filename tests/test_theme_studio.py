@@ -247,12 +247,12 @@ class ThemeStudioTest(unittest.TestCase):
 
     def test_assets_are_versioned(self):
         hooks = HOOKS.read_text(encoding="utf-8")
-        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=26", hooks)
+        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=28", hooks)
         self.assertIn("/assets/solvronix_desk/js/command_palette.js?v=11", hooks)
         self.assertIn("/assets/solvronix_desk/js/dark_mode.js?v=12", hooks)
-        self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=75", hooks)
+        self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=77", hooks)
         self.assertIn("/assets/solvronix_desk/js/theme_runtime.js?v=13", hooks)
-        self.assertIn("/assets/solvronix_desk/js/chart_runtime.js?v=5", hooks)
+        self.assertIn("/assets/solvronix_desk/js/chart_runtime.js?v=6", hooks)
         self.assertIn("/assets/solvronix_desk/css/login.css?v=12", hooks)
         self.assertIn("/assets/solvronix_desk/js/login_theme.js?v=9", hooks)
         self.assertIn('"on_update": "solvronix_desk.events.theme_settings_on_update"', hooks)

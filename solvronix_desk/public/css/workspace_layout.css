@@ -73,7 +73,8 @@ html[data-st-layout="workspace"] #st-ws-nav a {
 }
 
 html[data-st-layout="workspace"] .st-ws-apps-btn,
-html[data-st-layout="workspace"] .st-ws-burger {
+html[data-st-layout="workspace"] .st-ws-burger,
+html[data-st-layout="workspace"] .st-ws-flow-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,8 +141,14 @@ html[data-st-layout="workspace"] .st-ws-menu-btn .icon {
   height: 12px;
   stroke: currentColor;
 }
+html[data-st-layout="workspace"] .st-ws-flow-btn .icon {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
 html[data-st-layout="workspace"] .st-ws-apps-btn:hover,
 html[data-st-layout="workspace"] .st-ws-burger:hover,
+html[data-st-layout="workspace"] .st-ws-flow-btn:hover,
 html[data-st-layout="workspace"] .st-ws-menu-link:hover,
 html[data-st-layout="workspace"] .st-ws-menu-btn:hover,
 html[data-st-layout="workspace"] .st-ws-menu.is-open > .st-ws-menu-btn {
@@ -149,6 +156,7 @@ html[data-st-layout="workspace"] .st-ws-menu.is-open > .st-ws-menu-btn {
   opacity: 1;
 }
 html[data-st-layout="workspace"] .st-ws-apps-btn:focus-visible,
+html[data-st-layout="workspace"] .st-ws-flow-btn:focus-visible,
 html[data-st-layout="workspace"] .st-ws-menu-btn:focus-visible,
 html[data-st-layout="workspace"] .st-ws-menu-link:focus-visible {
   outline: var(--st-focus-width, 2px) solid var(--st-focus);
@@ -220,6 +228,14 @@ html[data-st-layout="workspace"] #st-ws-home.is-open {
   z-index: 1050;
   overflow-y: auto;
   background: var(--st-page-bg);
+}
+/* The Flow panel (z-index 1035) stays visible over the app home: beside the
+   page the home ends where the page does, covering it the home goes under. */
+html[data-st-layout="workspace"][data-flow-docked] #st-ws-home.is-open {
+  right: var(--flow-dock-width, 0px);
+}
+html[data-st-layout="workspace"].st-flow-open:not([data-flow-docked]) #st-ws-home.is-open {
+  z-index: 1030;
 }
 html[data-st-layout="workspace"] .st-ws-home-inner {
   max-width: 960px;
@@ -388,7 +404,7 @@ html[data-st-layout="workspace"] .st-ws-ribbon span {
   text-transform: uppercase;
   padding: 4px 0;
   color: var(--st-btn-primary-text, var(--st-card-bg));
-  background: var(--st-success);
+  background: color-mix(in srgb, var(--st-success) 88%, black);
 }
 html[data-st-layout="workspace"] .st-ws-ribbon-danger span {
   background: var(--st-error);
@@ -500,6 +516,12 @@ html[data-st-layout="workspace"][data-theme="dark"] .st-ws-step.is-current {
   }
   html[data-st-layout="workspace"] .st-ws-home-inner {
     padding-top: 20px;
+  }
+  /* Frappe 16.60+ bottom tabs (Home, Search, Notifications, Profile): the app
+     home ends above them instead of covering them. */
+  html[data-st-layout="workspace"] body.has-mobile-nav #st-ws-home.is-open {
+    /* the bar is drawn up to 4px shorter than the space Frappe reserves */
+    bottom: calc(var(--desk-mobile-nav-height, 4px) - 4px);
   }
   html[data-st-layout="workspace"] .st-ws-home-search {
     font-size: 16px;

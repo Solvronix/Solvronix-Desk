@@ -20,7 +20,7 @@ html[data-theme="dark"] {
   --heading-color:         #F1F5F9;
   --fg-hover-color:        var(--st-hover);
   --subtle-fg:             var(--st-hover);
-  --disabled-text-color:   rgba(255,255,255,0.30);
+  --disabled-text-color:   rgba(255,255,255,0.62);
   --disabled-control-bg:   rgba(255,255,255,0.05);
   --input-bg:              var(--st-input-bg);
   --control-bg:            var(--st-input-bg);
@@ -220,7 +220,7 @@ html[data-theme="dark"] select {
 html[data-theme="dark"] .form-control::placeholder,
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder {
-  color: rgba(255,255,255,0.30) !important;
+  color: rgba(255,255,255,0.56) !important;
 }
 
 /* Frappe's checkbox.scss never sets an unchecked background-color, so it falls
@@ -265,7 +265,7 @@ html[data-theme="dark"] .dropdown-item {
 html[data-theme="dark"] .dropdown-item:hover,
 html[data-theme="dark"] .dropdown-item:focus {
   background-color: rgba(255,255,255,0.06) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 html[data-theme="dark"] .dropdown-divider {
@@ -454,7 +454,7 @@ html[data-theme="dark"] .widget .link-item {
 
 html[data-theme="dark"] .widget .link-item:hover a,
 html[data-theme="dark"] .widget .link-item:hover {
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* ── Nav Tabs ────────────────────────────────────────────────── */
@@ -498,7 +498,7 @@ html[data-theme="dark"] .awesomplete > ul > li {
 html[data-theme="dark"] .awesomplete > ul > li:hover,
 html[data-theme="dark"] .awesomplete > ul [aria-selected="true"] {
   background-color: rgba(255,255,255,0.06) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* ── Our Custom Components ───────────────────────────────────── */
@@ -524,11 +524,11 @@ html[data-theme="dark"] .st-op-item {
 
 html[data-theme="dark"] .st-op-item:hover {
   background-color: rgba(255,255,255,0.06) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 html[data-theme="dark"] .st-op-section-head {
-  color: rgba(255,255,255,0.30) !important;
+  color: rgba(255,255,255,0.62) !important;
 }
 
 /* Module switcher dropdown */
@@ -550,7 +550,7 @@ html[data-theme="dark"] .st-module-item {
 html[data-theme="dark"] .st-module-item:hover,
 html[data-theme="dark"] .st-module-item.st-focused {
   background-color: rgba(255,255,255,0.06) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 html[data-theme="dark"] .st-module-category {
@@ -576,11 +576,11 @@ html[data-theme="dark"] .st-lang-item {
 html[data-theme="dark"] .st-lang-item:hover,
 html[data-theme="dark"] .st-lang-item.st-focused {
   background-color: rgba(255,255,255,0.06) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 html[data-theme="dark"] .st-lang-item.st-active {
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* ── Today's View (Smart Home) ───────────────────────────────── */
@@ -642,7 +642,7 @@ html[data-theme="dark"] .st-sh-qc-row {
 
 html[data-theme="dark"] .st-sh-qc-row:hover {
   background: rgba(255,255,255,0.04) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 html[data-theme="dark"] .st-sh-pending-row {
@@ -976,11 +976,11 @@ html[data-theme="dark"] .datepicker--day-name {
   color: var(--st-text-muted) !important;
 }
 html[data-theme="dark"] .datepicker--cell.-current- {
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 html[data-theme="dark"] .datepicker--cell.-selected- {
   background: var(--st-accent) !important;
-  color: #fff !important;
+  color: var(--st-on-accent, #fff) !important;
 }
 html[data-theme="dark"] .datepicker--nav-title,
 html[data-theme="dark"] .datepicker--nav-action {
@@ -1029,6 +1029,14 @@ html[data-theme="dark"] .col-header,
 html[data-theme="dark"] .form-grid .grid-heading-row .col-header {
   color: var(--st-text-muted) !important;
 }
+/* the heading fill is lighter than the card, so its labels use the main text colour */
+html[data-theme="dark"] .form-grid .grid-heading-row .static-area,
+html[data-theme="dark"] .form-grid .grid-heading-row .row-index,
+html[data-theme="dark"] .form-grid .grid-heading-row .row-index span {
+  color: var(--st-text) !important;
+}
+html[data-theme="dark"] .st-cp-badge--report { color: #8ab4ff !important; }
+html[data-theme="dark"] .st-cp-badge--workspace { color: #b9a3ff !important; }
 
 /* ── Card / Kanban / Report views ───────────────────────────── */
 html[data-theme="dark"] .kanban-column {
@@ -1079,7 +1087,7 @@ html[data-theme="dark"] .btn-secondary {
 html[data-theme="dark"] .btn-default:hover,
 html[data-theme="dark"] .btn-secondary:hover {
   background-color: var(--st-card-bg) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   border-color: var(--st-accent) !important;
 }
 

@@ -201,6 +201,26 @@
       "</div></div>";
   }
 
+  /* Frappe's Flow button lives in the sidebar and Dock, which this layout
+     hides; the same button sits in the app bar instead (Frappe 16.60+, only
+     for users Frappe offers Flow to). Frappe's launcher toggles the panel for
+     any [data-flow-toggle] click, so the button needs no handler of its own
+     (one would toggle twice); Ctrl+I stays Frappe's own shortcut. */
+  function canOfferFlow() {
+    try {
+      return !!(frappe.flow && typeof frappe.flow.can_offer === "function" && frappe.flow.can_offer());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function flowButtonHtml() {
+    if (!canOfferFlow()) return "";
+    var label = t("Flow");
+    return '<button type="button" class="st-ws-flow-btn" data-flow-toggle data-st-flow="1" title="' + esc(label + " (Ctrl+I)") +
+      '" aria-label="' + esc(label) + '">' + icon("flow", "md") + "</button>";
+  }
+
   function ensureNav() {
     var toolbar = document.getElementById("st-top-toolbar");
     if (!toolbar) return null;
@@ -214,6 +234,7 @@
         '<span class="st-ws-grid" aria-hidden="true">' + new Array(10).join("<i></i>") + "</span>" +
       "</button>" +
       '<button type="button" class="st-ws-burger" aria-label="' + esc(t("Menu")) + '">' + icon("menu", "md") + "</button>" +
+      flowButtonHtml() +
       '<a class="st-ws-app-name" href="#"></a>' +
       '<div class="st-ws-menus"></div>';
     toolbar.insertBefore(nav, toolbar.firstChild);
@@ -253,9 +274,14 @@
   function watchTools(tools) {
     if (!tools || tools === watchedTools || typeof window.ResizeObserver !== "function") return;
     watchedTools = tools;
-    new window.ResizeObserver(function () {
+    var observer = new window.ResizeObserver(function () {
       if (isOn()) safely("nav", renderNav);
-    }).observe(tools);
+    });
+    observer.observe(tools);
+    /* The bar itself narrows without a window resize when Frappe's Flow panel
+       opens beside the page, and widens again when it closes. */
+    var bar = document.getElementById("st-top-toolbar");
+    if (bar) observer.observe(bar);
   }
 
   function renderNav() {
@@ -265,7 +291,9 @@
     var menus = buildMenus(sidebar ? sidebar.items : []);
     var tools = document.querySelector("#st-top-toolbar .st-tb-right");
     watchTools(tools);
+    var bar = document.getElementById("st-top-toolbar");
     var sig = JSON.stringify([sidebar && sidebar.label, window.innerWidth,
+      bar ? Math.round(bar.getBoundingClientRect().width) : 0,
       tools ? Math.round(tools.getBoundingClientRect().width) : 0, menus.map(function (m) {
       return [m.label, m.items.length];
     })]);
@@ -609,6 +637,7 @@
     apply: apply,
     buildMenus: buildMenus,
     foldMenus: foldMenus,
+    flowButtonHtml: flowButtonHtml,
     statusSteps: statusSteps,
     ribbonFor: ribbonFor,
     toggleHome: toggleHome,

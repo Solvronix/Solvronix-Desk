@@ -470,6 +470,13 @@ button.btn-primary:active,
   box-shadow: var(--st-shadow-sm) !important;
 }
 
+/* These are painted with the accent, which can differ from the theme's primary
+   button colour, so their label follows the accent. */
+.es-button[data-variant="solid"]:not([data-theme="red"]),
+.es-button[data-variant="solid"]:not([data-theme="red"]):hover {
+  color: var(--st-on-accent, var(--st-btn-primary-text, var(--st-button-text))) !important;
+}
+
 /* Secondary / default buttons */
 .btn-default,
 .btn-secondary {
@@ -480,7 +487,7 @@ button.btn-primary:active,
 .btn-default:hover,
 .btn-secondary:hover {
   border-color: var(--st-accent) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* Restore joined corners for grouped buttons (Filter/Clear, Sort field/order, etc.) —
@@ -544,7 +551,7 @@ button.btn-primary:active,
 /* Required asterisk */
 .reqd .control-label::after,
 .form-group.reqd label::after {
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* Input focus — glow ring */
@@ -637,7 +644,7 @@ html:not([data-theme="dark"]) .frappe-control[data-fieldtype="Data"] .control-in
 .form-tabs .nav-item .nav-link.active,
 .frappe-tab.active {
   border-bottom: 3px solid var(--st-accent) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   font-weight: 600;
 }
 .form-tabs .nav-link,
@@ -646,7 +653,7 @@ html:not([data-theme="dark"]) .frappe-control[data-fieldtype="Data"] .control-in
 }
 
 /* Links */
-a { color: var(--st-accent) !important; }
+a { color: var(--st-accent-text, var(--st-accent)) !important; }
 a:hover { color: var(--st-primary-hover) !important; opacity: 0.85; }
 
 /* ── DATATABLE / LIST VIEW ───────────────────────────────────── */
@@ -771,7 +778,7 @@ input[type="checkbox"]:checked {
   border-color: var(--st-primary-light) !important;
 }
 .widget.shortcut-widget-box:hover .widget-head .widget-title {
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* Accent top stripe on hover — scoped to Shortcut/Links widgets only (not the
@@ -823,7 +830,7 @@ input[type="checkbox"]:checked {
 .widget.links-widget-box .indicator-pill.gray,
 .widget.links-widget-box .indicator-pill.grey {
   background: color-mix(in srgb, var(--st-accent) 12%, transparent) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* ── PAGE HEAD ───────────────────────────────────────────────────────────────── */
@@ -889,14 +896,14 @@ html[data-theme="dark"] .desk-page > .page-head .st-breadcrumb {
 .number-card .number-card-head {
   background: var(--st-primary-gradient) !important;
   border-radius: var(--st-radius-lg) var(--st-radius-lg) 0 0 !important;
-  color: #fff !important;
+  color: var(--st-on-accent, #fff) !important;
   padding: 12px 16px !important;
 }
 .number-card .number-card-body .count,
 .number-card .number-card-body .number {
   font-size: 2rem !important;
   font-weight: 700 !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   line-height: 1.1;
 }
 
@@ -904,7 +911,7 @@ html[data-theme="dark"] .desk-page > .page-head .st-breadcrumb {
 .nav-tabs .nav-link.active,
 .tab-content .nav-tabs .nav-link.active {
   border-bottom: 3px solid var(--st-accent) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   font-weight: 600;
 }
 .nav-tabs .nav-link {
@@ -912,7 +919,7 @@ html[data-theme="dark"] .desk-page > .page-head .st-breadcrumb {
   border-radius: var(--st-radius-sm) var(--st-radius-sm) 0 0 !important;
 }
 .nav-tabs .nav-link:hover {
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   background: var(--st-primary-light);
 }
 
@@ -926,15 +933,15 @@ html[data-theme="dark"] .desk-page > .page-head .st-breadcrumb {
   padding: 3px 10px !important;
 }
 .indicator-pill.green,
-.badge-success  { --indicator-color: var(--st-success); background: color-mix(in srgb,var(--st-success) 12%,transparent) !important; color: var(--st-success) !important; }
+.badge-success  { --indicator-color: var(--st-success); background: color-mix(in srgb,var(--st-success) 12%,transparent) !important; color: var(--st-success-text, var(--st-success)) !important; }
 .indicator-pill.red,
-.badge-danger   { --indicator-color: var(--st-error); background: color-mix(in srgb,var(--st-error) 12%,transparent) !important; color: var(--st-error) !important; }
+.badge-danger   { --indicator-color: var(--st-error); background: color-mix(in srgb,var(--st-error) 12%,transparent) !important; color: var(--st-error-text, var(--st-error)) !important; }
 .indicator-pill.orange,
 .indicator-pill.yellow,
-.badge-warning  { --indicator-color: var(--st-warning); background: color-mix(in srgb,var(--st-warning) 12%,transparent) !important; color: var(--st-warning) !important; }
+.badge-warning  { --indicator-color: var(--st-warning); background: color-mix(in srgb,var(--st-warning) 12%,transparent) !important; color: var(--st-warning-text, var(--st-warning)) !important; }
 .indicator-pill.blue,
 .indicator-pill.cyan,
-.badge-info     { --indicator-color: var(--st-info); background: color-mix(in srgb,var(--st-info) 12%,transparent) !important; color: var(--st-info) !important; }
+.badge-info     { --indicator-color: var(--st-info); background: color-mix(in srgb,var(--st-info) 12%,transparent) !important; color: var(--st-info-text, var(--st-info)) !important; }
 .indicator-pill.purple { background: rgba(139,92,246,0.12) !important; color: #7c3aed !important; }
 .indicator-pill.gray,
 .indicator-pill.grey   { background: rgba(107,114,128,0.1) !important; color: #4b5563 !important; }
@@ -1347,7 +1354,7 @@ html[data-theme="dark"] .for-forgot .page-card-actions::after {
 #st-module-switcher-dropdown .st-module-item:hover,
 #st-module-switcher-dropdown .st-module-item.st-focused {
   background: var(--st-primary-light);
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 #st-module-switcher-dropdown .st-module-item .st-module-dot {
   width: 6px;
@@ -1366,13 +1373,9 @@ html[data-theme="dark"] .for-forgot .page-card-actions::after {
 #st-powered-by {
   text-align: center;
   font-size: 10px;
-  color: rgba(0,0,0,0.28);  /* dark text — works on light sidebar */
+  color: var(--st-sidebar-text-muted);
   padding: 3px 0 8px;
   letter-spacing: 0.03em;
-}
-/* Dark mode: sidebar is brand-colored (dark), so text must be white */
-html[data-theme="dark"] #st-powered-by {
-  color: rgba(255,255,255,0.28);
 }
 
 /* ── SETUP GUIDE BANNER ─────────────────────────────────────────────────────── */
@@ -1401,19 +1404,20 @@ html[data-theme="dark"] #st-powered-by {
   gap: 8px;
 }
 #st-setup-guide .st-sg-step.done {
-  color: #16a34a;
+  color: var(--st-success-text, #15803d);
 }
 #st-setup-guide .st-sg-actions {
   margin-top: 12px;
 }
 #st-setup-guide .st-sg-compact { display: none; }
+#st-setup-guide .st-sg-step:not(.done) .st-sg-icon { color: var(--st-text-muted); }
 #st-setup-guide .st-sg-open-btn {
   font-size: 12px;
   padding: 5px 14px;
   border-radius: 6px;
   cursor: pointer;
   background: var(--st-accent) !important;
-  color: #fff !important;
+  color: var(--st-on-accent, #fff) !important;
   border: none !important;
   text-decoration: none !important;
   display: inline-block;
@@ -1421,7 +1425,7 @@ html[data-theme="dark"] #st-powered-by {
 }
 #st-setup-guide .st-sg-open-btn:hover {
   opacity: 0.88;
-  color: #fff !important;
+  color: var(--st-on-accent, #fff) !important;
   text-decoration: none !important;
 }
 #st-setup-guide .st-sg-dismiss {
@@ -1469,7 +1473,7 @@ html[data-theme="dark"] #st-powered-by {
 .dropdown-item:hover,
 .dropdown-item:focus {
   background: var(--st-primary-light) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
 }
 
 /* Tooltip */
@@ -1484,13 +1488,13 @@ html[data-theme="dark"] #st-powered-by {
 .pagination .active a {
   background: var(--st-primary-gradient) !important;
   border-color: var(--st-accent) !important;
-  color: #fff !important;
+  color: var(--st-on-accent, #fff) !important;
   border-radius: var(--st-radius-sm) !important;
 }
 .paginate_button:hover,
 .pagination li:not(.active) a:hover {
   border-color: var(--st-accent) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   border-radius: var(--st-radius-sm) !important;
 }
 
@@ -1499,7 +1503,7 @@ html[data-theme="dark"] #st-powered-by {
 .frappe-tag,
 .tag-item {
   background: var(--st-primary-light) !important;
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   border-radius: var(--st-radius-pill) !important;
   font-size: 11px !important;
   font-weight: 600 !important;
@@ -1531,6 +1535,18 @@ html[data-theme="dark"] #st-powered-by {
 /* Below the dialog backdrop (1040) while a dialog is open: Frappe's dialog
    header is sticky at top: 0, so it would slide under the bar. */
 body.modal-open #st-top-toolbar {
+  z-index: 1030;
+}
+/* Frappe's Flow panel (16.60+, z-index 1035, full height): beside the page
+   the bar ends where the page does; covering the page (phones, narrow
+   windows) the bar goes under it, so the panel's own header shows. */
+html[data-flow-docked] #st-top-toolbar {
+  right: var(--flow-dock-width, 0px);
+}
+html[data-flow-sliding] #st-top-toolbar {
+  transition: right 200ms ease;
+}
+html.st-flow-open:not([data-flow-docked]) #st-top-toolbar {
   z-index: 1030;
 }
 
@@ -1597,7 +1613,7 @@ body.st-has-toolbar header.navbar {
 #st-top-toolbar .st-tb-sep {
   width: 1px;
   height: 16px;
-  background: rgba(255,255,255,0.12);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 12%, transparent);
   flex-shrink: 0;
 }
 
@@ -1606,7 +1622,7 @@ body.st-has-toolbar header.navbar {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: rgba(255,255,255,0.55);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   font-size: 11px;
 }
 #st-tb-user svg,
@@ -1617,7 +1633,7 @@ body.st-has-toolbar header.navbar {
 /* Current time */
 #st-tb-clock {
   font-size: 11px;
-  color: rgba(255,255,255,0.45);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
 }
@@ -1625,7 +1641,7 @@ body.st-has-toolbar header.navbar {
 /* Today's View quick link */
 #st-sh-link {
   font-size: 11px;
-  color: rgba(255,255,255,0.55);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   text-decoration: none;
   letter-spacing: 0.02em;
   transition: color 150ms;
@@ -1646,10 +1662,10 @@ body.st-has-toolbar header.navbar {
   display: flex;
   align-items: center;
   gap: 5px;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.12);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--st-toolbar-text, #fff) 12%, transparent);
   border-radius: var(--st-radius-sm);
-  color: rgba(255,255,255,0.75);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   font-size: 11px;
   font-weight: 500;
   padding: 3px 9px;
@@ -1659,9 +1675,9 @@ body.st-has-toolbar header.navbar {
   white-space: nowrap;
 }
 #st-lang-btn:hover {
-  background: rgba(255,255,255,0.13);
-  color: #fff;
-  border-color: rgba(255,255,255,0.22);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 13%, transparent);
+  color: var(--st-toolbar-text, #fff);
+  border-color: color-mix(in srgb, var(--st-toolbar-text, #fff) 22%, transparent);
 }
 #st-lang-btn .st-lang-globe {
   font-size: 13px;
@@ -1669,7 +1685,7 @@ body.st-has-toolbar header.navbar {
 }
 #st-lang-btn .st-lang-chevron {
   font-size: 9px;
-  opacity: 0.6;
+  opacity: 0.9;
   transition: transform var(--st-transition);
 }
 #st-lang-btn.open .st-lang-chevron {
@@ -1719,11 +1735,11 @@ body.st-has-toolbar header.navbar {
 .st-lang-item:hover,
 .st-lang-item.st-focused {
   background: var(--st-primary-light);
-  color: var(--st-accent);
+  color: var(--st-accent-text, var(--st-accent));
 }
 .st-lang-item.st-active {
   background: var(--st-primary-light);
-  color: var(--st-accent);
+  color: var(--st-accent-text, var(--st-accent));
   font-weight: 600;
 }
 .st-lang-item .st-lang-flag {
@@ -1733,7 +1749,7 @@ body.st-has-toolbar header.navbar {
 }
 .st-lang-item .st-lang-check {
   margin-left: auto;
-  color: var(--st-accent);
+  color: var(--st-accent-text, var(--st-accent));
   font-size: 13px;
   font-weight: 700;
 }
@@ -1743,12 +1759,12 @@ body.st-has-toolbar header.navbar {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255,255,255,0.10);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--st-toolbar-text, #fff) 15%, transparent);
   border-radius: 20px;
   padding: 4px 10px 4px 9px;
   cursor: pointer;
-  color: rgba(255,255,255,0.55);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   font-size: 11px;
   font-family: inherit;
   min-width: 150px;
@@ -1756,9 +1772,9 @@ body.st-has-toolbar header.navbar {
   flex-shrink: 0;
 }
 #st-tb-search:hover {
-  background: rgba(255,255,255,0.16);
-  border-color: rgba(255,255,255,0.3);
-  color: rgba(255,255,255,0.85);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 16%, transparent);
+  border-color: color-mix(in srgb, var(--st-toolbar-text, #fff) 30%, transparent);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 85%, transparent);
 }
 .st-tb-search-text {
   flex: 1;
@@ -1767,10 +1783,10 @@ body.st-has-toolbar header.navbar {
 }
 .st-tb-search-kbd {
   font-size: 9px;
-  background: rgba(255,255,255,0.12);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 12%, transparent);
   border-radius: 4px;
   padding: 1px 5px;
-  color: rgba(255,255,255,0.35);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   white-space: nowrap;
 }
 
@@ -1789,7 +1805,7 @@ body.st-has-toolbar header.navbar {
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: rgba(255,255,255,0.6);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent);
   font-size: 16px;
   cursor: pointer;
   transition: background 150ms, color 150ms;
@@ -1797,8 +1813,8 @@ body.st-has-toolbar header.navbar {
   line-height: 1;
 }
 .st-tb-qn-btn:hover {
-  background: rgba(255,255,255,0.12);
-  color: #fff;
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 12%, transparent);
+  color: var(--st-toolbar-text, #fff);
 }
 /* Home repeats the toolbar's left-side link; shown only on phones (below). */
 #st-tb-quicknav .st-tb-qn-home { display: none; }
@@ -1816,7 +1832,7 @@ body.st-has-toolbar header.navbar {
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  color: rgba(255,255,255,0.6) !important;
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 78%, transparent) !important;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -1825,8 +1841,8 @@ body.st-has-toolbar header.navbar {
 }
 #st-top-toolbar .desktop-notifications .btn-reset:hover,
 #st-top-toolbar .desktop-notifications .nav-link:hover {
-  background: rgba(255,255,255,0.12);
-  color: #fff !important;
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 12%, transparent);
+  color: var(--st-toolbar-text, #fff) !important;
 }
 #st-top-toolbar .desktop-notifications .icon {
   color: currentColor !important;
@@ -1847,7 +1863,7 @@ body.st-has-toolbar header.navbar {
   background: var(--st-primary-gradient);
   border: none;
   border-radius: var(--st-radius-sm);
-  color: #fff;
+  color: var(--st-on-accent, #fff);
   font-size: 11px;
   font-weight: 600;
   padding: 4px 11px;
@@ -1855,6 +1871,11 @@ body.st-has-toolbar header.navbar {
   transition: all var(--st-transition);
   font-family: inherit;
   letter-spacing: 0.02em;
+}
+/* the bar sets its own text colour on everything inside it */
+#st-top-toolbar #st-options-btn,
+#st-top-toolbar #st-options-btn > span {
+  color: var(--st-on-accent, #fff) !important;
 }
 #st-options-btn:hover {
   box-shadow: 0 2px 10px color-mix(in srgb, var(--st-accent) 50%, transparent);
@@ -1870,28 +1891,28 @@ body.st-has-toolbar header.navbar {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--st-toolbar-text, #fff) 15%, transparent);
   border-radius: 20px;
   padding: 4px 8px 4px 4px;
   cursor: pointer;
-  color: rgba(255,255,255,0.88);
+  color: color-mix(in srgb, var(--st-toolbar-text, #fff) 88%, transparent);
   transition: all 150ms;
   font-family: inherit;
   flex-shrink: 0;
 }
 #st-user-btn:hover,
 #st-user-btn.active {
-  background: rgba(255,255,255,0.15);
-  border-color: rgba(255,255,255,0.30);
-  color: #fff;
+  background: color-mix(in srgb, var(--st-toolbar-text, #fff) 15%, transparent);
+  border-color: color-mix(in srgb, var(--st-toolbar-text, #fff) 30%, transparent);
+  color: var(--st-toolbar-text, #fff);
 }
 .st-user-av {
   width: 26px;
   height: 26px;
   border-radius: 50%;
   background: var(--st-accent, #F57C00);
-  color: #fff;
+  color: var(--st-on-accent, #fff);
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -1948,7 +1969,7 @@ body.st-has-toolbar header.navbar {
   height: 38px;
   border-radius: 50%;
   background: var(--st-accent);
-  color: #fff;
+  color: var(--st-on-accent, #fff);
   font-size: 14px;
   font-weight: 700;
   display: flex;
@@ -1974,7 +1995,7 @@ body.st-has-toolbar header.navbar {
 }
 .st-ud-email {
   font-size: 11px;
-  color: rgba(255,255,255,0.60);
+  color: rgba(255,255,255,0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2002,7 +2023,7 @@ body.st-has-toolbar header.navbar {
 }
 .st-ud-item:hover {
   background: #f5f7fa;
-  color: var(--st-brand, #1B1D26);
+  color: var(--st-brand-text, var(--st-brand, #1B1D26));
 }
 .st-ud-item svg {
   flex-shrink: 0;
@@ -2019,7 +2040,7 @@ body.st-has-toolbar header.navbar {
   margin-left: auto;
   border-radius: 999px;
   background: var(--st-accent);
-  color: #fff;
+  color: var(--st-on-accent, #fff);
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
@@ -2072,10 +2093,10 @@ html[data-theme="dark"] .st-ud-logout:hover {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--st-text-muted);
 }
 html[data-theme="dark"] .st-ud-section-label {
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.62);
 }
 .st-ud-apps-grid {
   display: grid;
@@ -2110,6 +2131,8 @@ html[data-theme="dark"] .st-ud-app-tile:hover {
   font-weight: 700;
   color: #fff;
   flex-shrink: 0;
+  /* a light shade over the app's own colour keeps the white letter readable */
+  background-image: linear-gradient(rgba(0,0,0,0.24), rgba(0,0,0,0.24)) !important;
 }
 .st-ud-app-name {
   font-size: 10px;
@@ -2126,7 +2149,7 @@ html[data-theme="dark"] .st-ud-app-name {
 .st-ud-app-ver {
   font-size: 9px;
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--st-text-muted);
   text-align: center;
   max-width: 52px;
   overflow: hidden;
@@ -2134,7 +2157,7 @@ html[data-theme="dark"] .st-ud-app-name {
   white-space: nowrap;
 }
 html[data-theme="dark"] .st-ud-app-ver {
-  color: rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.62);
 }
 
 /* ── ALL-OPTIONS SLIDE PANEL ─────────────────────────────────────────────────── */
@@ -2160,14 +2183,15 @@ html[data-theme="dark"] .st-ud-app-ver {
   height: 100dvh;
   background: #fff;
   z-index: 1090;
-  box-shadow: -8px 0 32px rgba(0,0,0,0.18);
   display: flex;
   flex-direction: column;
   transition: right 320ms cubic-bezier(0.4,0,0.2,1);
   overflow: hidden;
 }
+/* the shadow only when open: closed, it fell on the page's right edge */
 #st-options-panel.open {
   right: 0;
+  box-shadow: -8px 0 32px rgba(0,0,0,0.18);
 }
 
 /* Panel header */
@@ -2188,9 +2212,9 @@ html[data-theme="dark"] .st-ud-app-ver {
   letter-spacing: 0.01em;
 }
 #st-options-panel-close {
-  background: rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.14);
   border: none;
-  color: rgba(255,255,255,0.8);
+  color: #fff;
   width: 28px;
   height: 28px;
   border-radius: var(--st-radius-sm);
@@ -2250,12 +2274,12 @@ html[data-theme="dark"] .st-ud-app-ver {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(0,0,0,0.32);
+  color: var(--st-text-muted);
   cursor: pointer;
   user-select: none;
 }
 .st-op-section-head:hover {
-  color: var(--st-accent);
+  color: var(--st-accent-text, var(--st-accent));
 }
 .st-op-section-head .st-op-toggle {
   margin-left: auto;
@@ -2292,7 +2316,7 @@ html[data-theme="dark"] .st-ud-app-ver {
 }
 .st-op-item:hover {
   background: var(--st-primary-light);
-  color: var(--st-accent) !important;
+  color: var(--st-accent-text, var(--st-accent)) !important;
   transform: translateX(2px);
 }
 .st-op-item .st-op-dot {
@@ -2570,7 +2594,7 @@ html[dir="rtl"] #st-lang-dropdown {
 }
 .st-ap-seg button.st-active {
   background: var(--st-brand);
-  color: white;
+  color: var(--st-on-brand, #fff);
 }
 
 /* ── DASHBOARD CHART GRID OVERFLOW FIX ───────────────────────────────────────
@@ -2687,7 +2711,7 @@ html[dir="rtl"] #st-lang-dropdown {
     color: var(--st-text);
   }
   #st-setup-guide .st-sg-compact a {
-    color: var(--st-accent);
+    color: var(--st-accent-text, var(--st-accent));
     font-weight: 600;
   }
   #st-setup-guide .st-sg-dismiss {
@@ -2775,6 +2799,24 @@ html[dir="rtl"] #st-lang-dropdown {
   }
 }
 
+/* Frappe 16.60+ phone menu (tap the page title): the sheet borrows the
+   sidebar's list inside its own .body-sidebar. Undo the desktop sidebar's
+   fixed width, full height, toolbar offset and colours there, or the menu is
+   a 64px strip with every label cut off. */
+html body .desk-mobile-sheet .body-sidebar.desk-mobile-sheet-sidebar {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  margin-top: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  /* it lies on the sheet, not on the sidebar's own (possibly black) fill */
+  --st-sidebar-text: var(--st-text);
+  --st-sidebar-icon: var(--st-text-muted);
+  --st-sidebar-text-muted: var(--st-text-muted);
+}
+
 /* Very narrow phones (320–400px): drop To-Do from quick-nav (it stays in
    search and the sidebar) so every other toolbar action fits. */
 @media (max-width: 400px) {
@@ -2795,3 +2837,15 @@ html[dir="rtl"] #st-lang-dropdown {
     transform: none !important;
   }
 }
+
+/* ── INITIALS AND PLACEHOLDERS ─────────────────────────────────────────────── */
+/* Frappe's large sidebar initial is near-white on light grey. */
+.form-sidebar .sidebar-standard-image .standard-image { color: #3B4453 !important; }
+html[data-theme="dark"] .avatar-frame.standard-image { color: #FFFFFF !important; }
+html:not([data-theme="dark"]) .form-control::placeholder,
+html:not([data-theme="dark"]) input::placeholder,
+html:not([data-theme="dark"]) textarea::placeholder { color: var(--st-text-muted) !important; opacity: 1; }
+/* Closed side panels wait just off screen; no mode may let their shadow reach
+   the page's right edge. */
+#st-options-panel:not(.open),
+#st-notif-panel:not(.open) { box-shadow: none !important; }

@@ -38,7 +38,7 @@
 
 .st-pf-toggle-btn:hover {
   background: var(--st-accent-50, rgba(107,62,102,0.06));
-  color: var(--st-accent, #6B3E66);
+  color: var(--st-accent-text, var(--st-accent, #6B3E66));
   border-color: var(--st-accent, #6B3E66);
   border-style: solid;
 }

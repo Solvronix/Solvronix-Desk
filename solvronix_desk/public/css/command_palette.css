@@ -149,14 +149,14 @@
 /* Create / action — orange */
 .st-cp-badge--create {
   background: color-mix(in srgb, var(--st-accent, #f57c00) 12%, var(--fg-color, #fff)) !important;
-  color: var(--st-accent, #f57c00) !important;
+  color: var(--st-accent-text, var(--st-accent, #f57c00)) !important;
   font-size: 16px !important;
 }
 
 /* Generic action — brand primary */
 .st-cp-badge--action {
   background: color-mix(in srgb, var(--st-primary, #1B3F7E) 10%, var(--fg-color, #fff)) !important;
-  color: var(--st-primary, #1B3F7E) !important;
+  color: var(--st-brand-text, var(--st-primary, #1B3F7E)) !important;
   font-size: 12px !important;
 }
 
@@ -289,3 +289,6 @@
 @media (min-width: 768px) {
   .st-cp-results { max-height: min(400px, 60vh) !important; }
 }
+
+/* The highlighted row is tinted: its second line needs the main text colour. */
+.st-cp-item.st-selected .st-cp-item-sub { color: var(--text-color) !important; }

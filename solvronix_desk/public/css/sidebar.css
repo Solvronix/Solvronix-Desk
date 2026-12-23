@@ -486,7 +486,7 @@ body.st-has-toolbar #st-icon-rail {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 5px 4px;
+  padding: 5px 1px;
   border-radius: 9px;
   text-decoration: none !important;
   cursor: pointer;
@@ -536,12 +536,16 @@ body.st-has-toolbar #st-icon-rail {
   box-shadow: 0 0 0 2px var(--st-sidebar-bg, #FFFFFF), 0 0 0 3px var(--st-rail-active, var(--st-accent));
 }
 #st-icon-rail .st-rail-app-label {
-  font-size: 11px;
+  /* 10px so one-word names (Framework, ERPNext) fit without breaking mid-word */
+  font-size: 10px;
+  letter-spacing: -0.02em;
   font-weight: 600;
   line-height: 1.2;
   color: var(--st-sidebar-text, #374151);
   text-align: center;
-  max-width: 100%;
+  /* may use the strip's own 6px side padding */
+  margin-inline: -4px;
+  max-width: calc(100% + 8px);
   overflow: hidden;
   /* Two lines, so "Frappe HR" / "Frappe Framework" wrap instead of
      truncating to "Frappe ..." in the 72px rail. */
@@ -553,7 +557,7 @@ body.st-has-toolbar #st-icon-rail {
   line-clamp: 2;
 }
 #st-icon-rail .st-rail-app.st-rail-active .st-rail-app-label {
-  color: var(--st-rail-active, var(--st-accent));
+  color: var(--st-rail-label-active, var(--st-rail-active, var(--st-accent)));
 }
 
 /* Modules of the active app (Frappe 16.50+, where module switching moved
@@ -610,7 +614,7 @@ body.st-has-toolbar #st-icon-rail {
   white-space: nowrap;
 }
 #st-icon-rail .st-rail-module.st-rail-module-active {
-  color: var(--st-rail-active, var(--st-accent));
+  color: var(--st-rail-label-active, var(--st-rail-active, var(--st-accent)));
   --icon-stroke: var(--st-rail-active, var(--st-accent));
 }
 #st-icon-rail .st-rail-module.st-rail-module-active .st-rail-module-icon {
@@ -736,4 +740,12 @@ html[data-theme="dark"] #st-icon-rail .st-rail-app:hover {
 }
 html[data-theme="dark"] #st-icon-rail .st-rail-collapse:hover {
   background: rgba(255,255,255,0.06);
+}
+
+/* Shortcut hints and fold arrows follow the sidebar's own text colour: Frappe's
+   page greys vanish on a dark sidebar in light mode (High Contrast). */
+.body-sidebar .sidebar-item-suffix .keyboard-shortcut { color: var(--st-sidebar-text-muted) !important; }
+.body-sidebar .standard-sidebar-item:not(.active-sidebar) :is(.drop-icon, .sidebar-item-control) :is(.icon, .icon use) {
+  --icon-stroke: var(--st-sidebar-text-muted);
+  stroke: var(--st-sidebar-text-muted);
 }
