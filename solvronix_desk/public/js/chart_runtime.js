@@ -186,8 +186,17 @@
     var seriesDefaults = values.series_defaults || {};
     var animation = values.animation || {};
     var interaction = values.interaction || {};
-    setToken(root, "--st-chart-surface", surface.background);
-    setToken(root, "--st-chart-card", surface.card_background || surface.background);
+    /* A dark theme viewed in light mode still carries its dark chart surface;
+       leave it out so the light chart background from the theme applies. */
+    var darkSurfaceInLight = !isDarkMode() && [DARK_SYSTEM_DEFAULTS["surface.background"], DARK_SYSTEM_DEFAULTS["surface.card_background"]]
+      .indexOf(String(surface.background || "").toUpperCase()) >= 0;
+    if (darkSurfaceInLight && root && root.style && root.style.removeProperty) {
+      root.style.removeProperty("--st-chart-surface");
+      root.style.removeProperty("--st-chart-card");
+    } else {
+      setToken(root, "--st-chart-surface", surface.background);
+      setToken(root, "--st-chart-card", surface.card_background || surface.background);
+    }
     setToken(root, "--st-chart-border", surface.border_color);
     setToken(root, "--st-chart-border-width", surface.border_width, "px");
     setToken(root, "--st-chart-radius", surface.radius, "px");

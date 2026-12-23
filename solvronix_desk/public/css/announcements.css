@@ -85,7 +85,7 @@ body.modal-open #st-ann-tried {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--st-accent);
+  color: var(--st-accent-text, var(--st-accent));
 }
 #st-ann-card .st-ann-title {
   margin-top: 2px;

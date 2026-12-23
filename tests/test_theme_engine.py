@@ -106,10 +106,42 @@ class ThemeEngineTest(unittest.TestCase):
             for selector in selectors:
                 self.assertIn(selector, static_css)
                 self.assertIn(selector, runtime_css)
+            self.assertIn(f"color: var({token}-text, var({token})) !important", static_css)
+            self.assertIn(f"color: var({token}-text) !important", runtime_css)
             for css in (static_css, runtime_css):
                 self.assertIn(f"--indicator-color: var({token})", css)
-                self.assertIn(f"color: var({token}) !important", css)
                 self.assertIn(f"color-mix(in srgb,var({token}) 12%,transparent)", css)
+
+    def test_every_builtin_profile_reads_in_light_and_dark(self):
+        """Text tokens keep 4.5:1 on their surfaces, whichever mode is shown."""
+        def tokens(css, selector):
+            block = css.split(selector + " {")[1].split("}")[0]
+            return dict(line.strip().rstrip(";").split(": ", 1) for line in block.splitlines() if ": " in line)
+
+        pairs = [(text, surface)
+                 for text in ("--st-accent-text", "--st-brand-text", "--st-success-text", "--st-warning-text",
+                              "--st-error-text", "--st-info-text", "--st-text", "--st-text-muted")
+                 for surface in ("--st-card-bg", "--st-page-bg")]
+        pairs += [("--st-sidebar-text", "--st-sidebar-bg"), ("--st-text-muted", "--st-table-header"),
+                  ("--st-link", "--st-card-bg"), ("--st-link", "--st-readonly-bg")]
+        for profile in ENGINE.builtin_profiles():
+            css = ENGINE.render_css(profile["config"])
+            for selector in ('html:not([data-theme="dark"])', 'html[data-theme="dark"]'):
+                values = tokens(css, selector)
+                for text, surface in pairs:
+                    if not (values[text].startswith("#") and values[surface].startswith("#")):
+                        continue
+                    with self.subTest(profile=profile["name"], mode=selector, text=text, surface=surface):
+                        self.assertGreaterEqual(ENGINE.contrast_ratio(values[text], values[surface]), 4.5)
+                with self.subTest(profile=profile["name"], mode=selector, label="on accent"):
+                    self.assertGreaterEqual(
+                        ENGINE.contrast_ratio(values["--st-on-accent"], profile["config"]["accent_color"]), 4.5)
+
+    def test_light_sidebar_text_follows_a_dark_sidebar(self):
+        contrast = next(p for p in ENGINE.builtin_profiles() if p["id"] == "builtin-high-contrast")
+        light = ENGINE.render_css(contrast["config"]).split('html:not([data-theme="dark"]) {')[1].split("}")[0]
+        self.assertIn("--st-sidebar-text: #FFFFFF", light)
+        self.assertIn("--st-accent-text: #0036B3", light)
 
     def test_non_sticky_toolbar_is_still_removed_from_flex_layout(self):
         config = dict(ENGINE.DEFAULT_CONFIG)

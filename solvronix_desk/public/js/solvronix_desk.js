@@ -737,8 +737,8 @@
 
     function stepHtml(done, label) {
       var icon = done
-        ? '<span class="st-sg-icon" style="color:#16a34a;font-size:14px">&#10003;</span>'
-        : '<span class="st-sg-icon" style="color:#6B7280;font-size:14px">&#9675;</span>';
+        ? '<span class="st-sg-icon" style="font-size:14px">&#10003;</span>'
+        : '<span class="st-sg-icon" style="font-size:14px">&#9675;</span>';
       return '<div class="st-sg-step' + (done ? " done" : "") + '">' + icon + label + "</div>";
     }
 

@@ -19,6 +19,63 @@
   var gen = frappe.ui && typeof frappe.ui.Dock === "function" ? "dock" : "legacy";
   document.documentElement.setAttribute("data-st-nav", gen);
 
+  /* Frappe 16.60+ Flow panel (<flow-launcher>, an open shadow root): it is
+     fixed full height at z-index 1035, under our fixed top bar. Frappe marks
+     <html data-flow-docked> only when the panel sits beside the page; when it
+     covers the page (phones, narrow windows) nothing outside the shadow root
+     says it is open. Mirror its open state as <html class="st-flow-open"> so
+     CSS can keep our fixed layers from covering the panel's header. */
+  function watchFlowPanel() {
+    var html = document.documentElement;
+    var bound = null;
+    function sync(panel) {
+      html.classList.toggle("st-flow-open", !!panel && !panel.hasAttribute("inert"));
+    }
+    function bind() {
+      var host = document.querySelector("flow-launcher");
+      var panel = host && host.shadowRoot && host.shadowRoot.querySelector(".panel");
+      if (!panel || panel === bound) return !!panel;
+      bound = panel;
+      sync(panel);
+      new MutationObserver(function () { sync(panel); })
+        .observe(panel, { attributes: true, attributeFilter: ["inert"] });
+      return true;
+    }
+    if (bind() || typeof MutationObserver !== "function" || !document.body) return;
+    /* The launcher script is deferred and adds its host to <body> later. */
+    var waiting = new MutationObserver(function () {
+      if (bind()) waiting.disconnect();
+    });
+    waiting.observe(document.body, { childList: true });
+  }
+  try { watchFlowPanel(); } catch (e) { /* no Flow on this Frappe */ }
+
+  /* Frappe's own app screen (/desk/desktop) has no themed design. Home and a
+     bare /desk already open the themed screen (boot.py), but a bookmark, a
+     reopened phone tab or a link can still name it. Swap the address before
+     Frappe routes it: the old page never enters the history, so Back works.
+     With the theme switched off Frappe's screen stays. */
+  function themedAppScreen() {
+    var boot = frappe.boot || {};
+    if (!boot.st_theme_flags || !boot.st_theme_flags.enabled) return "";
+    return boot.home_page === "smart-home" ? "smart-home" : "all-apps";
+  }
+  function redirectPlainDesktop() {
+    var router = frappe.router;
+    if (!router || typeof router.route !== "function" || typeof router.get_sub_path !== "function") return;
+    var route = router.route;
+    router.route = function () {
+      try {
+        var target = themedAppScreen();
+        if (target && String(router.get_sub_path()).replace(/\/+$/, "") === "desktop") {
+          window.history.replaceState(window.history.state, "", "/desk/" + target);
+        }
+      } catch (e) { /* never block routing */ }
+      return route.apply(this, arguments);
+    };
+  }
+  redirectPlainDesktop();
+
   function railLayoutOn() {
     var cfg = frappe.boot && frappe.boot.st_theme_config;
     return !!(cfg && cfg.sidebar_layout === "Icon Rail" && cfg.desk_layout !== "Workspace");

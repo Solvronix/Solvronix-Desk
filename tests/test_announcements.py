@@ -56,13 +56,13 @@ class AnnouncementAudienceTest(unittest.TestCase):
 
 
 class ReleaseWiringTest(unittest.TestCase):
-    def test_version_is_3_4_1_everywhere(self):
+    def test_version_is_3_5_0_everywhere(self):
         init = (APP / "__init__.py").read_text(encoding="utf-8")
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn('__version__ = "3.4.1"', init)
-        self.assertIn('app_version = "3.4.1"', hooks)
-        self.assertTrue(changelog.split("\n## ", 2)[1].startswith("[3.4.1]"))
+        self.assertIn('__version__ = "3.5.0"', init)
+        self.assertIn('app_version = "3.5.0"', hooks)
+        self.assertTrue(changelog.split("\n## ", 2)[1].startswith("[3.5.0]"))
 
     def test_change_log_folders_hold_only_markdown(self):
         # Frappe parses every file name under change_log/v<major>/ as a version
@@ -83,7 +83,7 @@ class ReleaseWiringTest(unittest.TestCase):
     def test_assets_are_registered(self):
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         self.assertIn("/assets/solvronix_desk/js/announcements.js?v=3", hooks)
-        self.assertIn("/assets/solvronix_desk/css/announcements.css?v=3", hooks)
+        self.assertIn("/assets/solvronix_desk/css/announcements.css?v=5", hooks)
         self.assertLess(hooks.index("theme_runtime.js"), hooks.index("announcements.js"))
 
     def test_boot_and_studio_are_wired(self):

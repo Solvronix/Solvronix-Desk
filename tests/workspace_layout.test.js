@@ -268,3 +268,18 @@ test("a refresh on the all-apps route reopens a hidden grid", () => {
   api.apply();
   assert.equal(isOpen(), true);
 });
+
+test("the app bar offers Flow only when Frappe does (issue #39)", () => {
+  const { api, window } = loadModule({ desk_layout: "Workspace" });
+  assert.equal(api.flowButtonHtml(), "", "no frappe.flow (Frappe before 16.60)");
+  window.frappe.flow = { can_offer: () => false };
+  assert.equal(api.flowButtonHtml(), "", "user may not use Flow");
+  window.frappe.flow = { can_offer: () => { throw new Error("no meta"); } };
+  assert.equal(api.flowButtonHtml(), "");
+  window.frappe.flow = { can_offer: () => true };
+  const html = api.flowButtonHtml();
+  assert.match(html, /class="st-ws-flow-btn"/);
+  assert.match(html, /aria-label="Flow"/);
+  assert.match(html, /Ctrl\+I/);
+  assert.match(html, / data-flow-toggle /, "Frappe's launcher opens the panel");
+});

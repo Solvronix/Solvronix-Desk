@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.5.0] — 2026-12-11 — Your theme on every way back to the Desk, Flow button in Workspace Classic
+
+### Added
+- Workspace Classic: a **Flow** button in the top app bar, next to the apps grid. It opens the same Flow panel as the sidebar button of the other layouts, which Workspace Classic hides; Ctrl+I still works. It shows only for users Frappe offers Flow to (Frappe v16.60+; nothing changes on older Frappe) (#39)
+
+### Fixed
+- With Today's View off, Frappe's unthemed "Desktop" app screen opened from Flow's **Desk** link, the phone **Home** tab and a bare `/desk`. These now open the themed **All Apps** screen of your active theme, on desktop, tablet and phone. A home page set by the site administrator is kept, and with the theme switched off Frappe's own screen stays (Frappe v16.0+) (#39)
+- The address of that screen itself (`/desk/desktop`: a bookmark, a phone tab reopened after the update) also opens your themed screen: Today's View when it is on, else All Apps. With the theme switched off Frappe's own screen stays (Frappe v16.0+) (#39)
+- The Flow panel's header (close button, chat menu) was hidden under the top bar, in every layout: beside the page the bar now ends where the page does, and on phones and narrow windows, where the panel covers the page, the bar and the Workspace Classic app home go under it (Frappe v16.60+) (#39)
+- Phones: the menu that opens from the page title was a 64px strip with every label cut off, in every layout. It now fills the sheet (Frappe v16.60+) (#39)
+- Phones, Workspace Classic: the app home covered Frappe's bottom tabs (Home, Search, Notifications, Profile). It now ends above them (Frappe v16.60+) (#39)
+- Workspace Classic: with the Flow panel open beside the page, the top menus ran under the bell and Search. They now re-fit (the rest fold into **More**) whenever the panel opens, closes or is resized (Frappe v16.60+)
+- High Contrast: sidebar text was dark on the black sidebar in light mode, and links were yellow on white. The sidebar now uses the theme's own text colour, and links its blue
+- Every theme, light and dark: text drawn in the accent or a status colour (links, active tabs, status pills, badges), muted text, placeholders and read-only values is shaded just enough to read (4.5:1). Fills, buttons and stripes keep the exact colours you chose
+- Labels on accent-coloured buttons, badges and initials turn dark or white, whichever reads better
+- A Sidebar text colour set in Theme Studio was ignored in light mode; it is now used whenever it reads on the sidebar background
+- Closed side panels (All Options, notifications, widget library) no longer cast a grey shadow on the page's right edge
+
 ## [3.4.1] — 2026-12-10 — Assistant page shows only your apps
 
 ### Added

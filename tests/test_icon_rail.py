@@ -342,9 +342,9 @@ class IconRailTest(unittest.TestCase):
     def test_rail_assets_are_cache_busted(self):
         hooks = HOOKS.read_text(encoding="utf-8")
 
-        self.assertIn("/assets/solvronix_desk/css/sidebar.css?v=40", hooks)
-        self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=75", hooks)
-        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=26", hooks)
+        self.assertIn("/assets/solvronix_desk/css/sidebar.css?v=46", hooks)
+        self.assertIn("/assets/solvronix_desk/js/solvronix_desk.js?v=77", hooks)
+        self.assertIn("/assets/solvronix_desk/css/theme_studio.css?v=28", hooks)
 
     def test_legacy_config_treats_never_set_icon_rail_width_as_unset_not_zero(self):
         """Regression test: frappe.utils.cint() coercion serializes an Int

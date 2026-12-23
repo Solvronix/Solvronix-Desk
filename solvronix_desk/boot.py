@@ -8,6 +8,13 @@ def add_boot_data(bootinfo):
     try:
         if frappe.db.get_single_value("Theme Settings", "enable_smart_home"):
             bootinfo.home_page = "smart-home"
+        elif bootinfo.get("home_page") == "desktop" and frappe.db.get_single_value(
+            "Theme Settings", "theme_enabled"
+        ):
+            # Frappe's own fallback home (bare /desk, Flow's Desk link, the
+            # phone Home tab) is its unthemed app screen; use the themed one.
+            # A home page set by the site admin is never replaced.
+            bootinfo.home_page = "all-apps"
     except Exception:
         frappe.log_error("solvronix_desk: boot home_page check failed")
         pass

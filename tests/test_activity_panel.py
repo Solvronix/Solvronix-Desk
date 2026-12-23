@@ -51,7 +51,7 @@ class ActivityPanelWiringTest(unittest.TestCase):
     def test_stat_buttons_are_wired_on_by_default(self):
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         self.assertIn("/assets/solvronix_desk/js/stat_buttons.js?v=2", hooks)
-        self.assertIn("/assets/solvronix_desk/css/stat_buttons.css?v=1", hooks)
+        self.assertIn("/assets/solvronix_desk/css/stat_buttons.css?v=3", hooks)
         engine = (APP / "theme_engine.py").read_text(encoding="utf-8")
         self.assertIn('"stat_buttons": True,', engine)
         studio = (APP / "solvronix_desk" / "page" / "theme_studio" / "theme_studio.js").read_text(encoding="utf-8")

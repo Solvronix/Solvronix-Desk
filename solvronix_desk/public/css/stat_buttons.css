@@ -29,7 +29,7 @@
 
 .st-stat-count {
   font-weight: var(--weight-semibold, 600);
-  color: var(--primary, var(--text-color));
+  color: var(--text-color);
 }
 
 .st-stat-label {

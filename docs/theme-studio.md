@@ -67,9 +67,17 @@ A person gets their own assignment first, then their role's, then their company'
 - After publishing: **13 Profiles & deployment → Version history** and restore an earlier version.
 - Menu switches: click the switch again.
 
+### Open Flow from Workspace Classic
+
+Workspace Classic has a **Flow** button in the top app bar, right of the apps grid (Frappe 16.60 and newer, for people who may use Flow). Click it, or press **Ctrl+I**, to open the Flow panel beside the page you are on; click it again to close the panel.
+
+### Where Desk opens
+
+Flow's **Desk** link, the phone **Home** tab and a plain `/desk` address open your home page: **Today's View** when it is on (*Smart Home and features*), otherwise the themed **All Apps** screen. A home page your administrator set in Frappe is always kept.
+
 ### On a phone
 
-The first-run setup card shows as one line on home and workspace pages, and never on lists or forms.
+Your theme, logo and names apply on phones as on a computer, including the screen the **Home** tab opens. The first-run setup card shows as one line on home and workspace pages, and never on lists or forms.
 
 ![One-line setup card on a phone](screenshots/theme-studio/tasks/05-phone-setup-line.png)
 
