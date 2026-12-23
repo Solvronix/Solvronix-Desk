@@ -100,3 +100,38 @@ test("the Flow panel's open state is mirrored on <html> (issue #39)", () => {
   panelObserver.cb();
   assert.equal(classes.has("st-flow-open"), false);
 });
+
+function loadRouter({ enabled = 1, home = "all-apps", path: start = "desktop" } = {}) {
+  const urls = [];
+  const state = { path: start, routed: [] };
+  const window = { location: { href: "" }, history: { state: null, replaceState(_s, _t, url) { urls.push(url); state.path = url.replace("/desk/", ""); } } };
+  const frappe = {
+    ui: {}, app: {}, set_route() {},
+    boot: { home_page: home, st_theme_flags: { enabled } },
+    router: { get_sub_path: () => state.path, route() { state.routed.push(state.path); return "routed"; } },
+  };
+  window.frappe = frappe;
+  window.window = window;
+  const document = { documentElement: { setAttribute() {} } };
+  vm.runInContext(fs.readFileSync(modulePath, "utf8"), vm.createContext({ window, document, frappe, console }));
+  return { frappe, urls, state };
+}
+
+test("Frappe's plain desktop address opens the themed app screen", () => {
+  const all = loadRouter();
+  assert.equal(all.frappe.router.route(), "routed");
+  assert.deepEqual(all.urls, ["/desk/all-apps"]);
+  assert.deepEqual(all.state.routed, ["all-apps"]);
+  const today = loadRouter({ home: "smart-home", path: "desktop/" });
+  today.frappe.router.route();
+  assert.deepEqual(today.urls, ["/desk/smart-home"]);
+});
+
+test("other pages, and the desktop with the theme off, are left alone", () => {
+  for (const options of [{ enabled: 0 }, { path: "desktop-settings" }, { path: "List/Desktop Icon" }, { path: "" }]) {
+    const { frappe, urls, state } = loadRouter(options);
+    frappe.router.route();
+    assert.deepEqual(urls, []);
+    assert.equal(state.routed.length, 1);
+  }
+});

@@ -50,6 +50,32 @@
   }
   try { watchFlowPanel(); } catch (e) { /* no Flow on this Frappe */ }
 
+  /* Frappe's own app screen (/desk/desktop) has no themed design. Home and a
+     bare /desk already open the themed screen (boot.py), but a bookmark, a
+     reopened phone tab or a link can still name it. Swap the address before
+     Frappe routes it: the old page never enters the history, so Back works.
+     With the theme switched off Frappe's screen stays. */
+  function themedAppScreen() {
+    var boot = frappe.boot || {};
+    if (!boot.st_theme_flags || !boot.st_theme_flags.enabled) return "";
+    return boot.home_page === "smart-home" ? "smart-home" : "all-apps";
+  }
+  function redirectPlainDesktop() {
+    var router = frappe.router;
+    if (!router || typeof router.route !== "function" || typeof router.get_sub_path !== "function") return;
+    var route = router.route;
+    router.route = function () {
+      try {
+        var target = themedAppScreen();
+        if (target && String(router.get_sub_path()).replace(/\/+$/, "") === "desktop") {
+          window.history.replaceState(window.history.state, "", "/desk/" + target);
+        }
+      } catch (e) { /* never block routing */ }
+      return route.apply(this, arguments);
+    };
+  }
+  redirectPlainDesktop();
+
   function railLayoutOn() {
     var cfg = frappe.boot && frappe.boot.st_theme_config;
     return !!(cfg && cfg.sidebar_layout === "Icon Rail" && cfg.desk_layout !== "Workspace");

@@ -30,7 +30,7 @@ app_include_css = [
     "/assets/solvronix_desk/css/density.css?v=4",
     "/assets/solvronix_desk/css/theme_studio.css?v=28",
     "/assets/solvronix_desk/css/grid_row_slide_panel.css?v=2",
-    "/assets/solvronix_desk/css/workspace_layout.css?v=12",
+    "/assets/solvronix_desk/css/workspace_layout.css?v=13",
     "/assets/solvronix_desk/css/announcements.css?v=5",
     "/assets/solvronix_desk/css/activity_panel.css?v=1",
     "/assets/solvronix_desk/css/stat_buttons.css?v=3",
@@ -39,7 +39,7 @@ app_include_css = [
     "/assets/solvronix_desk/css/white_label.css?v=1",
 ]
 app_include_js = [
-    "/assets/solvronix_desk/js/frappe_compat.js?v=6",
+    "/assets/solvronix_desk/js/frappe_compat.js?v=7",
     "/assets/solvronix_desk/js/display_names.js?v=1",
     "/assets/solvronix_desk/js/dark_mode.js?v=12",
     "/assets/solvronix_desk/js/personalization.js?v=1",

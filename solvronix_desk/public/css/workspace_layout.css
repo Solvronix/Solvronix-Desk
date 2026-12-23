@@ -537,6 +537,12 @@ html[data-st-layout="workspace"][data-theme="dark"] .st-ws-step.is-current {
     height: 56px;
     border-radius: 12px;
   }
+  /* one-word names (Manufacturing) stay on one line in the 4-column grid */
+  html[data-st-layout="workspace"] #st-ws-home .st-ws-card-name {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    margin-inline: -4px;
+  }
   html[data-st-layout="workspace"] body[data-route^="Form/"] .layout-main-section {
     border-left: 0;
     border-right: 0;

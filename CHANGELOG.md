@@ -7,6 +7,7 @@
 
 ### Fixed
 - With Today's View off, Frappe's unthemed "Desktop" app screen opened from Flow's **Desk** link, the phone **Home** tab and a bare `/desk`. These now open the themed **All Apps** screen of your active theme, on desktop, tablet and phone. A home page set by the site administrator is kept, and with the theme switched off Frappe's own screen stays (Frappe v16.0+) (#39)
+- The address of that screen itself (`/desk/desktop`: a bookmark, a phone tab reopened after the update) also opens your themed screen: Today's View when it is on, else All Apps. With the theme switched off Frappe's own screen stays (Frappe v16.0+) (#39)
 - The Flow panel's header (close button, chat menu) was hidden under the top bar, in every layout: beside the page the bar now ends where the page does, and on phones and narrow windows, where the panel covers the page, the bar and the Workspace Classic app home go under it (Frappe v16.60+) (#39)
 - Phones: the menu that opens from the page title was a 64px strip with every label cut off, in every layout. It now fills the sheet (Frappe v16.60+) (#39)
 - Phones, Workspace Classic: the app home covered Frappe's bottom tabs (Home, Search, Notifications, Profile). It now ends above them (Frappe v16.60+) (#39)
