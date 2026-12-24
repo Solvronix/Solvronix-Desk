@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.5.1] — 2026-12-24 — Your workspace names in All Options
+
+### Fixed
+- The **All Options** panel showed the original workspace names instead of the ones set under **App & module names**. Its items and group headings now use your names, and its search finds a workspace by your name or the original one. Links are unchanged (Frappe v16.0+) (#41)
+- The **All Apps** search, in every layout, found a renamed workspace only by its new name. It now finds the original name too (Frappe v16.0+) (#41)
+
 ## [3.5.0] — 2026-12-11 — Your theme on every way back to the Desk, Flow button in Workspace Classic
 
 ### Added
