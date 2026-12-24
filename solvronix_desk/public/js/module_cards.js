@@ -162,6 +162,12 @@
     return ST && ST.displayName ? ST.displayName(title) : title;
   }
 
+  /* Names a card is found by: the shown one and the original one. */
+  function searchNames(title) {
+    var ST = window.solvronix_desk;
+    return ST && ST.searchNames ? ST.searchNames(title) : String(title).toLowerCase();
+  }
+
   /* ── Render one card ─────────────────────────────────────────── */
   function buildCard(page, idx) {
     var title = page.title || page.name || "Module";
@@ -175,6 +181,7 @@
 
     return '<a class="st-ws-card" href="/desk/' + encodeURIComponent(slug) + '"' +
            ' data-ws="' + slug + '"' +
+           ' data-search="' + frappe.utils.escape_html(searchNames(title)) + '"' +
            ' style="--mod-color:' + color + '"' +
            ' tabindex="0">' +
            '<div class="st-ws-card-icon">' + icon + '</div>' +
@@ -191,9 +198,9 @@
     var cards = document.querySelectorAll("#st-module-grid .st-ws-card");
     var any = false;
     for (var i = 0; i < cards.length; i++) {
-      var title = (cards[i].querySelector(".st-ws-card-name") || {}).textContent || "";
+      var title = cards[i].getAttribute("data-search") || "";
       var desc  = (cards[i].querySelector(".st-ws-card-desc") || {}).textContent || "";
-      var match = !q || title.toLowerCase().indexOf(q) !== -1 || desc.toLowerCase().indexOf(q) !== -1;
+      var match = !q || title.indexOf(q) !== -1 || desc.toLowerCase().indexOf(q) !== -1;
       cards[i].style.display = match ? "" : "none";
       if (match) any = true;
     }

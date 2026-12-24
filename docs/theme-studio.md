@@ -18,7 +18,7 @@ Short answers for the jobs admins ask about most. Every section in Theme Studio 
 2. Under **App & module names**, type the original name on the left (for example `ERPNext`) and your name on the right (`Acme ERP`). One row per name. For a longer label such as `ERPNext Settings`, add its own row.
 3. Click **Publish theme**.
 
-The names show in the sidebar, app switcher, apps screen, dock, browser tab, the Icon Rail and on the assistant page (`/flow`, Frappe 16.60 and newer). Nothing is renamed in the database, so links and permissions keep working. A user's or role's theme profile never changes these names.
+The names show in the sidebar, app switcher, apps screen, dock, browser tab, the Icon Rail, the All Options panel and on the assistant page (`/flow`, Frappe 16.60 and newer). Nothing is renamed in the database, so links and permissions keep working. Searching All Options, All Apps or Ctrl+K finds a workspace by either name. A user's or role's theme profile never changes these names.
 
 ![Navigation & menus section](screenshots/theme-studio/tasks/01-navigation-and-menus.png)
 

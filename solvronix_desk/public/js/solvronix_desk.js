@@ -59,6 +59,44 @@
   var ST = (window.solvronix_desk = window.solvronix_desk || {});
   /* display_names.js normally loads first; keep names unchanged without it. */
   if (typeof ST.displayName !== "function") ST.displayName = function (value) { return value; };
+
+  /* workspace-list labels: start
+     Rows of the workspace lists (All Options, module switcher). They show the
+     admin's display name; links and grouping keep the original one, and
+     data-search holds both so either name finds the row. */
+  function escName(value) {
+    return frappe.utils.escape_html(String(value == null ? "" : value));
+  }
+
+  function searchNames(original) {
+    var name = String(original == null ? "" : original);
+    var shown = String(ST.displayName(name));
+    return (shown === name ? name : shown + "\n" + name).toLowerCase();
+  }
+  ST.searchNames = searchNames; /* also used by the app cards (module_cards.js) */
+
+  function moduleItemHtml(title, route) {
+    return '<a class="st-module-item" href="/desk/' + escName(route) + '">' +
+      '<span class="st-module-dot"></span>' +
+      "<span>" + escName(ST.displayName(title || route)) + "</span>" +
+    "</a>";
+  }
+
+  function optionItemHtml(title, route) {
+    return '<a class="st-op-item" href="/desk/' + escName(route) + '" data-title="' + escName(title) +
+      '" data-search="' + escName(searchNames(title)) + '">' +
+      '<span class="st-op-dot"></span>' +
+      escName(ST.displayName(title)) +
+    "</a>";
+  }
+
+  function optionHeadHtml(name) {
+    return '<div class="st-op-section-head">' +
+      "<span>" + escName(ST.displayName(name)) + "</span>" +
+      '<span class="st-op-toggle">&#9660;</span>' +
+    "</div>";
+  }
+  /* workspace-list labels: end */
   var COLLAPSE_KEY = "st_sidebar_collapsed";
   var FULL_WIDTH_KEY = "container_fullwidth";
 
@@ -569,20 +607,15 @@
 
       Object.keys(categories).sort().forEach(function (cat) {
         var catItems = categories[cat].filter(function (p) {
-          return !lf || (p.title || "").toLowerCase().indexOf(lf) !== -1;
+          return !lf || searchNames(p.title).indexOf(lf) !== -1;
         });
         if (!catItems.length) return;
 
-        $dropdown.append('<div class="st-module-category">' + cat + "</div>");
+        $dropdown.append('<div class="st-module-category">' + escName(ST.displayName(cat)) + "</div>");
 
         catItems.forEach(function (p) {
           var route = p.route || slugify(p.title);
-          var $item = $(
-            '<a class="st-module-item" href="/desk/' + route + '">' +
-              '<span class="st-module-dot"></span>' +
-              "<span>" + (p.title || route) + "</span>" +
-            "</a>"
-          );
+          var $item = $(moduleItemHtml(p.title, route));
           $item.on("click", function () { closeDropdown(); });
           $dropdown.append($item);
           currentItems.push($item[0]);
@@ -1368,23 +1401,13 @@
       if (!items.length) return;
 
       var sectionId = "st-op-sec-" + grpName.replace(/\s+/g, "-").toLowerCase();
-      var $sec = $('<div class="st-op-section" data-section="' + grpName + '"></div>');
-      var $sh = $(
-        '<div class="st-op-section-head">' +
-          '<span>' + grpName + '</span>' +
-          '<span class="st-op-toggle">&#9660;</span>' +
-        "</div>"
-      );
-      var $items = $('<div class="st-op-items" id="' + sectionId + '"></div>');
+      var $sec = $('<div class="st-op-section" data-section="' + escName(grpName) + '"></div>');
+      var $sh = $(optionHeadHtml(grpName));
+      var $items = $('<div class="st-op-items" id="' + escName(sectionId) + '"></div>');
 
       items.forEach(function (p) {
         var slug = p.route || (frappe.router && frappe.router.slug(p.title || p.name)) || encodeURIComponent((p.title || p.name || "").toLowerCase());
-        var $a = $(
-          '<a class="st-op-item" href="/desk/' + slug + '" data-title="' + (p.title || p.name) + '">' +
-            '<span class="st-op-dot"></span>' +
-            (p.title || p.name) +
-          "</a>"
-        );
+        var $a = $(optionItemHtml(p.title || p.name, slug));
         $a.on("click", function (e) {
           closeOptionsPanel();
         });
@@ -1419,8 +1442,7 @@
       var $items = $sec.find(".st-op-item");
       var anyVisible = false;
       $items.each(function () {
-        var title = ($(this).data("title") || "").toLowerCase();
-        var match = title.indexOf(q) !== -1;
+        var match = ($(this).attr("data-search") || "").indexOf(q) !== -1;
         $(this).toggle(match);
         if (match) anyVisible = true;
       });
