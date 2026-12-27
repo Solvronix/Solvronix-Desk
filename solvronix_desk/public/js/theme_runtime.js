@@ -32,6 +32,17 @@
     return layoutChanged || sidebarChanged;
   }
 
+  /* A form with unsaved changes, open or left in another tab of this Desk. */
+  function hasUnsavedWork() {
+    var docs = window.locals || {};
+    return Object.keys(docs).some(function (doctype) {
+      return Object.keys(docs[doctype] || {}).some(function (name) {
+        var doc = docs[doctype][name];
+        return !!(doc && doc.__unsaved && !doc.parenttype);
+      });
+    });
+  }
+
   function reloadForLayout() {
     try {
       if (window.top !== window || window.__stPreviewDeskLayout) return false;
@@ -175,7 +186,12 @@
   /* ── 4. OPTIONAL PER-USER PROFILE SELECTOR ────────────────────────────────
      Install once inside the shared Appearance panel when site policy allows it. */
   function installUserThemeSelector() {
-    if (!flags.allow_user_theme || flags.locked || !profiles.length) return;
+    if (!flags.allow_user_theme || flags.locked || !profiles.length) {
+      /* An admin may lock the choice while this Desk is open. */
+      var stale = document.querySelector(".st-theme-profile-row");
+      if (stale) stale.remove();
+      return;
+    }
     var host = document.getElementById("st-op-appearance");
     if (!host || document.getElementById("st-user-theme-profile")) return;
     var row = document.createElement("div");
@@ -222,7 +238,15 @@
      CSS, config, mode, mappings, selector, and schedule move as one state update. */
   function applyRuntime(runtime) {
     /* Reload before painting anything, so the old layout never flashes. */
-    if (runtime && !runtime.preview && runtime.config && needsReload(runtime.config) && reloadForLayout()) return;
+    if (runtime && !runtime.preview && runtime.config && needsReload(runtime.config)) {
+      /* Someone else published while this user has unsaved changes: keep the
+         page as it is and say so; the new layout comes with the next reload. */
+      if (runtime.remote && hasUnsavedWork()) {
+        frappe.show_alert({ message: __("Your Desk has a new layout. Save your work and reload the page to see it."), indicator: "blue" }, 15);
+        return;
+      }
+      if (reloadForLayout()) return;
+    }
     if (!runtime) return;
     if (Object.prototype.hasOwnProperty.call(runtime, "css")) {
       if (window.stApplyThemeCss) window.stApplyThemeCss(runtime.css || "");
@@ -282,7 +306,8 @@
     frappe.call({
       method: "solvronix_desk.theme_api.get_resolved_theme_runtime",
       callback: function (response) {
-        applyRuntime(response && response.message);
+        var runtime = response && response.message;
+        applyRuntime(runtime && Object.assign({ remote: true }, runtime));
       }
     });
   }

@@ -12,7 +12,7 @@ class ActivityPanelWiringTest(unittest.TestCase):
     def test_assets_are_registered(self):
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         self.assertIn("/assets/solvronix_desk/js/activity_panel.js?v=1", hooks)
-        self.assertIn("/assets/solvronix_desk/css/activity_panel.css?v=1", hooks)
+        self.assertIn("/assets/solvronix_desk/css/activity_panel.css?v=2", hooks)
 
     def test_config_key_defaults_on_and_is_a_boolean(self):
         engine = (APP / "theme_engine.py").read_text(encoding="utf-8")

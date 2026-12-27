@@ -13,6 +13,8 @@
   var notifCache = null;
   var $bell, $badge, $panel, $overlay, $list, $tabs;
 
+  function esc(value) { return frappe.utils.escape_html(String(value == null ? "" : value)); }
+
   /* ── Wait for our toolbar to be injected ── */
   function waitForToolbar(cb) {
     var tries = 0;
@@ -33,7 +35,7 @@
     if (!$tbRight.length) return;
 
     $bell = $(
-      '<button id="st-notif-bell" title="Notifications" aria-label="Notifications">' +
+      '<button id="st-notif-bell" title="' + esc(__("Notifications")) + '" aria-label="' + esc(__("Notifications")) + '">' +
         /* SVG icon: the emoji drew as an empty box where no emoji font exists. */
         '<span class="st-notif-icon">' +
           (frappe.utils && frappe.utils.icon ? frappe.utils.icon("bell", "md") : "&#128276;") +
@@ -65,16 +67,19 @@
 
     $overlay = $('<div id="st-notif-overlay"></div>');
     $overlay.on("click", closePanel);
+    $(document).off("keydown.st_notif").on("keydown.st_notif", function (e) {
+      if (e.key === "Escape" && $panel && $panel.hasClass("open")) closePanel();
+    });
 
-    $panel = $('<div id="st-notif-panel" role="dialog" aria-label="Notification Center"></div>');
+    $panel = $('<div id="st-notif-panel" role="dialog" aria-label="' + esc(__("Notifications")) + '"></div>');
 
     /* Header */
     var $head = $(
       '<div class="st-notif-head">' +
-        '<span class="st-notif-title">&#128276;&nbsp; Notifications</span>' +
+        '<span class="st-notif-title">' + (frappe.utils && frappe.utils.icon ? frappe.utils.icon("bell", "sm") : "") + '&nbsp; ' + esc(__("Notifications")) + '</span>' +
         '<div class="st-notif-head-actions">' +
-          '<button class="st-notif-action-btn" id="st-notif-mark-all">&#10003; Mark all read</button>' +
-          '<button class="st-notif-action-btn st-notif-close-btn" id="st-notif-close" title="Close">&#10005;</button>' +
+          '<button class="st-notif-action-btn" id="st-notif-mark-all">&#10003; ' + esc(__("Mark all as read")) + '</button>' +
+          '<button class="st-notif-action-btn st-notif-close-btn" id="st-notif-close" title="' + esc(__("Close")) + '" aria-label="' + esc(__("Close")) + '">&#10005;</button>' +
         '</div>' +
       '</div>'
     );
@@ -84,8 +89,8 @@
     /* Tabs */
     $tabs = $(
       '<div class="st-notif-tabs">' +
-        '<button class="st-notif-tab active" data-tab="notifications">Notifications</button>' +
-        '<button class="st-notif-tab" data-tab="events">Events</button>' +
+        '<button class="st-notif-tab active" data-tab="notifications">' + esc(__("Notifications")) + '</button>' +
+        '<button class="st-notif-tab" data-tab="events">' + esc(__("Events")) + '</button>' +
       '</div>'
     );
     $tabs.find(".st-notif-tab").on("click", function () {
@@ -98,7 +103,7 @@
     /* Footer */
     var $foot = $(
       '<div class="st-notif-foot">' +
-        '<a href="#" class="st-notif-view-all">View all notifications &rarr;</a>' +
+        '<a href="#" class="st-notif-view-all">' + esc(__("View all notifications")) + ' &rarr;</a>' +
       '</div>'
     );
     $foot.find(".st-notif-view-all").on("click", function (e) {
@@ -151,7 +156,7 @@
 
   /* ── Load notifications ── */
   function loadNotifications() {
-    showLoading("Loading notifications…");
+    showLoading(__("Loading…"));
     frappe.call({
       method: "frappe.desk.doctype.notification_log.notification_log.get_notification_logs",
       args: { limit: MAX_ITEMS },
@@ -163,7 +168,7 @@
         updateBadge(items);
       },
       error: function () {
-        showEmpty("Could not load notifications");
+        showEmpty(__("Could not load notifications"));
       },
     });
   }
@@ -194,14 +199,14 @@
       '<div class="st-notif-item ' + readClass + '" data-name="' + (n.name || "") + '">' +
         '<div class="st-notif-avatar">' + avatar + '</div>' +
         '<div class="st-notif-body">' +
-          '<div class="st-notif-subject">' + (n.subject || "") + '</div>' +
+          '<div class="st-notif-subject">' + (n.title || n.subject || "") + '</div>' +
           '<div class="st-notif-meta">' +
             docLabel +
             '<span class="st-notif-time">' + timeAgo + '</span>' +
           '</div>' +
         '</div>' +
         (!n.read
-          ? '<button class="st-notif-mark-read" title="Mark as read">&#9679;</button>'
+          ? '<button class="st-notif-mark-read" title="' + esc(__("Mark as read")) + '">&#9679;</button>'
           : '') +
       '</div>'
     );
@@ -226,7 +231,7 @@
 
   /* ── Load events (upcoming week) ── */
   function loadEvents() {
-    showLoading("Loading events…");
+    showLoading(__("Loading…"));
     var today = frappe.datetime.nowdate();
     var next7 = frappe.datetime.add_days(today, 7);
     frappe.call({
@@ -243,7 +248,7 @@
         renderEvents(events);
       },
       error: function () {
-        showEmpty("Could not load events");
+        showEmpty(__("Could not load events"));
       },
     });
   }
@@ -254,7 +259,7 @@
       $list.html(
         '<div class="st-notif-empty">' +
           '<div class="st-notif-empty-icon">&#128197;</div>' +
-          'No upcoming events this week' +
+          esc(__("No upcoming events this week")) +
         '</div>'
       );
       return;
@@ -267,9 +272,9 @@
         '<div class="st-notif-item read">' +
           '<div class="st-notif-avatar">&#128197;</div>' +
           '<div class="st-notif-body">' +
-            '<div class="st-notif-subject">' + (ev.subject || "") + '</div>' +
+            '<div class="st-notif-subject">' + esc(ev.subject) + '</div>' +
             '<div class="st-notif-meta">' +
-              (ev.event_type ? "<span class='st-notif-doctype'>" + ev.event_type + "</span>" : "") +
+              (ev.event_type ? "<span class='st-notif-doctype'>" + esc(__(ev.event_type)) + "</span>" : "") +
               '<span class="st-notif-time">' + dateStr + '</span>' +
             '</div>' +
           '</div>' +

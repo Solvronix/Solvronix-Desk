@@ -60,9 +60,9 @@ class ReleaseWiringTest(unittest.TestCase):
         init = (APP / "__init__.py").read_text(encoding="utf-8")
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn('__version__ = "3.5.0"', init)
-        self.assertIn('app_version = "3.5.0"', hooks)
-        self.assertTrue(changelog.split("\n## ", 2)[1].startswith("[3.5.0]"))
+        self.assertIn('__version__ = "3.5.1"', init)
+        self.assertIn('app_version = "3.5.1"', hooks)
+        self.assertTrue(changelog.split("\n## ", 2)[1].startswith("[3.5.1]"))
 
     def test_change_log_folders_hold_only_markdown(self):
         # Frappe parses every file name under change_log/v<major>/ as a version

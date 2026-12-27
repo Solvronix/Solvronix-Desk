@@ -99,7 +99,7 @@ solvronix_desk.AllApps = class AllApps {
 
 		$cards.each(function () {
 			var $c = $(this);
-			var title = ($c.find(".st-ws-card-name").text() || "").toLowerCase();
+			var title = $c.attr("data-search") || "";
 			var desc = ($c.find(".st-ws-card-desc").text() || "").toLowerCase();
 			var match = !q || title.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
 			$c.toggle(match);

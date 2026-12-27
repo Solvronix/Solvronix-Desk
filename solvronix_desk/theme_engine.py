@@ -331,7 +331,11 @@ def clean_url(value):
 
 def clean_css(value, limit):
     """Keep CSS inside its style element while retaining advanced rule syntax."""
-    return re.sub(r"</style", "", str(value or "")[:limit], flags=re.IGNORECASE)
+    text = str(value or "")[:limit]
+    # Repeat: removing one match can join the text around it into another.
+    while re.search(r"</style", text, flags=re.IGNORECASE):
+        text = re.sub(r"</style", "", text, flags=re.IGNORECASE)
+    return text
 
 
 def clean_layout(value):
@@ -379,7 +383,7 @@ def sanitize_custom_variables(value):
         name = str(name).strip()
         css_value = str(raw_value).strip()[:500]
         if re.fullmatch(r"--[a-zA-Z][a-zA-Z0-9_-]{0,80}", name) and css_value:
-            clean[name] = css_value.replace("</style", "")
+            clean[name] = clean_css(css_value, 500)
     return clean
 
 

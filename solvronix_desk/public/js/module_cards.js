@@ -159,7 +159,13 @@
      the original title stays the key for colours, icons and routes. */
   function displayTitle(title) {
     var ST = window.solvronix_desk;
-    return ST && ST.displayName ? ST.displayName(title) : title;
+    return ST && ST.shownName ? ST.shownName(title) : title;
+  }
+
+  /* Names a card is found by: the shown one and the original one. */
+  function searchNames(title) {
+    var ST = window.solvronix_desk;
+    return ST && ST.searchNames ? ST.searchNames(title) : String(title).toLowerCase();
   }
 
   /* ── Render one card ─────────────────────────────────────────── */
@@ -175,12 +181,13 @@
 
     return '<a class="st-ws-card" href="/desk/' + encodeURIComponent(slug) + '"' +
            ' data-ws="' + slug + '"' +
+           ' data-search="' + frappe.utils.escape_html(searchNames(title)) + '"' +
            ' style="--mod-color:' + color + '"' +
            ' tabindex="0">' +
            '<div class="st-ws-card-icon">' + icon + '</div>' +
            '<div class="st-ws-card-info">' +
            '<div class="st-ws-card-name">' + frappe.utils.escape_html(displayTitle(title)) + '</div>' +
-           (desc ? '<div class="st-ws-card-desc">' + frappe.utils.escape_html(desc) + '</div>' : '') +
+           (desc ? '<div class="st-ws-card-desc">' + frappe.utils.escape_html(__(desc)) + '</div>' : '') +
            '</div>' +
            '</a>';
   }
@@ -191,9 +198,9 @@
     var cards = document.querySelectorAll("#st-module-grid .st-ws-card");
     var any = false;
     for (var i = 0; i < cards.length; i++) {
-      var title = (cards[i].querySelector(".st-ws-card-name") || {}).textContent || "";
+      var title = cards[i].getAttribute("data-search") || "";
       var desc  = (cards[i].querySelector(".st-ws-card-desc") || {}).textContent || "";
-      var match = !q || title.toLowerCase().indexOf(q) !== -1 || desc.toLowerCase().indexOf(q) !== -1;
+      var match = !q || title.indexOf(q) !== -1 || desc.toLowerCase().indexOf(q) !== -1;
       cards[i].style.display = match ? "" : "none";
       if (match) any = true;
     }
@@ -254,11 +261,11 @@
     /* Grid shell with skeleton loaders */
     grid.innerHTML =
       '<div class="st-ws-header">' +
-      '<div class="st-ws-title">All Apps</div>' +
-      '<div class="st-ws-subtitle">Jump to any workspace from here</div>' +
+      '<div class="st-ws-title">' + __("All Apps") + '</div>' +
+      '<div class="st-ws-subtitle">' + __("Jump to any workspace from here") + '</div>' +
       '</div>' +
       '<div class="st-ws-search-wrap">' +
-      '<input id="st-ws-search-input" class="st-ws-search" type="text" placeholder="Search apps…" autocomplete="off">' +
+      '<input id="st-ws-search-input" class="st-ws-search" type="text" placeholder="' + __("Search apps…") + '" autocomplete="off">' +
       '</div>' +
       buildSkeletons(8);
 

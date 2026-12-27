@@ -10,10 +10,21 @@ body[data-route^="Form"] .st-activity-on .layout-side-section .form-sidebar {
   width: 100%;
 }
 
+/* The form gives way to the wider column; without min-width: 0 its tab strip
+   kept it wide and pushed the panel past the window's edge. */
+body[data-route^="Form"] .st-activity-on .layout-main-section-wrapper {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
 .st-activity-on .st-activity-host {
   padding: var(--padding-md, 12px);
   border-top: 1px solid var(--border-color);
 }
+
+.st-activity-on .st-activity-host .timeline-actions,
+.st-activity-on .st-activity-host .activity-title { background: transparent; }
 
 .st-activity-on .st-activity-host .form-footer {
   display: block;

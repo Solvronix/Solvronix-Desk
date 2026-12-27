@@ -80,8 +80,8 @@
         var workspace_route = page.route ||
           ((frappe.router && frappe.router.slug) ? frappe.router.slug(page.name || page.title || "") : "");
         items.push({
-          label:  (window.solvronix_desk && solvronix_desk.displayName)
-                    ? solvronix_desk.displayName(page.title || page.name) : (page.title || page.name),
+          label:  (window.solvronix_desk && solvronix_desk.shownName)
+                    ? solvronix_desk.shownName(page.title || page.name) : (page.title || page.name),
           alias:  page.title || page.name,
           sub:    __("Workspace"),
           type:   "workspace",
@@ -111,24 +111,24 @@
       var overlay = document.createElement("div");
       overlay.className = "st-cp-overlay";
       overlay.innerHTML = [
-        '<div class="st-cp-modal" role="dialog" aria-label="Command Palette">',
+        '<div class="st-cp-modal" role="dialog" aria-label="' + __("Search") + '">',
         '  <div class="st-cp-search-row">',
         '    <svg class="st-cp-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"',
         '      stroke="currentColor" stroke-width="2" stroke-linecap="round">',
         '      <circle cx="6.5" cy="6.5" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/>',
         '    </svg>',
         '    <input class="st-cp-input" type="text"',
-        '      placeholder="Search reports, doctypes, workspaces..."',
+        '      placeholder="' + frappe.utils.escape_html(__("Search reports, doctypes, workspaces...")) + '"',
         '      autocomplete="off" autocorrect="off" spellcheck="false" />',
-        '    <button type="button" class="st-cp-kbd-hint st-cp-close" aria-label="Close">',
+        '    <button type="button" class="st-cp-kbd-hint st-cp-close" aria-label="' + __("Close") + '">',
         '      <span class="st-cp-close-key">Esc</span><span class="st-cp-close-x" aria-hidden="true">&times;</span>',
         '    </button>',
         '  </div>',
         '  <div class="st-cp-results" id="st-cp-results"></div>',
         '  <div class="st-cp-footer">',
-        '    <span class="st-cp-hint"><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>',
-        '    <span class="st-cp-hint"><kbd>↵</kbd> Open</span>',
-        '    <span class="st-cp-hint"><kbd>Esc</kbd> Close</span>',
+        '    <span class="st-cp-hint"><kbd>↑</kbd><kbd>↓</kbd> ' + __("Navigate") + '</span>',
+        '    <span class="st-cp-hint"><kbd>↵</kbd> ' + __("Open") + '</span>',
+        '    <span class="st-cp-hint"><kbd>Esc</kbd> ' + __("Close") + '</span>',
         '    <span class="st-cp-hint st-cp-count" id="st-cp-count"></span>',
         '  </div>',
         '</div>',

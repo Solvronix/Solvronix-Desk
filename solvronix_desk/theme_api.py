@@ -100,7 +100,10 @@ def get_theme_studio_state():
 def get_chart_preview(chart_id):
     """Return permission-checked ERPNext values for one supported preview source."""
     manager_only()
-    return chart_preview.get_preview(chart_id)
+    try:
+        return chart_preview.get_preview(chart_id)
+    except chart_config.ChartConfigError as error:
+        frappe.throw(str(error))
 
 
 # ── 2. LIVE PREVIEW / PRIVATE DRAFTS ──────────────────────────────────────────
@@ -450,4 +453,4 @@ def get_resolved_theme_runtime():
 def clear_theme_cache(reload_desk=0):
     manager_only()
     frappe.clear_cache()
-    return {"ok": True, "reload": bool(int(reload_desk or 0))}
+    return {"ok": True, "reload": bool(frappe.utils.cint(reload_desk))}

@@ -5,6 +5,7 @@
 // usage: node tests/e2e/flow_apps.e2e.mjs <host> <sid-file> [out-dir] [expect=hidden|shown]
 // Needs Frappe 16.60+ (the /flow page). It changes nothing on the site.
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const [host, sidFile, outDir = ".", expect = "hidden"] = process.argv.slice(2);
@@ -13,9 +14,11 @@ const sid = readFileSync(sidFile, "utf8").trim();
 const base = (process.env.E2E_BASE || `https://${host}`).replace(/\/$/, "");
 const secure = base.startsWith("https:");
 const bin = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`;
-const port = 9339;
+// A free port every run: a browser left over from a killed run would answer on a fixed one.
+const port = await new Promise((r) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => r(port)); }); });
 const proc = spawn(bin, ["--no-sandbox", "--ignore-certificate-errors", `--remote-debugging-port=${port}`,
 	`--host-resolver-rules=MAP ${host} 127.0.0.1`, "--lang=en-US", "about:blank"], { stdio: "ignore" });
+process.on("SIGTERM", () => { proc.kill(); process.exit(124); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let targets;

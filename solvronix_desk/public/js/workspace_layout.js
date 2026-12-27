@@ -426,8 +426,7 @@
     var q = String(query || "").toLowerCase().trim();
     var any = false;
     document.querySelectorAll("#st-ws-home .st-ws-card").forEach(function (card) {
-      var name = (card.querySelector(".st-ws-card-name") || {}).textContent || "";
-      var match = !q || name.toLowerCase().indexOf(q) !== -1;
+      var match = !q || (card.getAttribute("data-search") || "").indexOf(q) !== -1;
       card.style.display = match ? "" : "none";
       if (match) any = true;
     });

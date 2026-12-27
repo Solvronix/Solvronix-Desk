@@ -169,7 +169,7 @@ solvronix_desk.SmartHome = class SmartHome {
 							'<option value="link">' + __("Shortcut") + '</option></select></label>' +
 						'<label>' + __("Title") + '<input name="title" maxlength="48" value="' + __("My widget") + '" required></label>' +
 						'<label class="st-sh-builder-value">' + __("Content") + '<textarea name="value" maxlength="240" rows="3" placeholder="' + __("Write something useful...") + '"></textarea></label>' +
-						'<label class="st-sh-builder-url" hidden>' + __("Link") + '<input name="url" type="url" placeholder="/desk/todo"></label>' +
+						'<label class="st-sh-builder-url" hidden>' + __("Link") + '<input name="url" type="text" inputmode="url" pattern="(/(?!/)|https?://).+" title="' + __("Start with / or https://") + '" placeholder="/desk/todo" disabled></label>' +
 						'<div class="st-sh-builder-row"><label>' + __("Size") + '<select name="size"><option value="quarter">' + __("Small") + '</option>' +
 							'<option value="half" selected>' + __("Medium") + '</option><option value="wide">' + __("Wide") + '</option></select></label>' +
 							'<label>' + __("Colour") + '<select name="accent"><option value="blue">' + __("Blue") + '</option>' +
@@ -388,7 +388,7 @@ solvronix_desk.SmartHome = class SmartHome {
 				label: __("Unpaid Invoices"),
 				dt: "Sales Invoice",
 				filters: { status: ["in", ["Unpaid", "Overdue"]], docstatus: 1 },
-				route: "/desk/sales-invoice?status=Unpaid",
+				route: "/desk/sales-invoice?docstatus=1&status=" + encodeURIComponent('["in",["Unpaid","Overdue"]]'),
 				icon: "file-text",
 				accent: "amber",
 			},
@@ -397,7 +397,7 @@ solvronix_desk.SmartHome = class SmartHome {
 				label: __("Open Orders"),
 				dt: "Sales Order",
 				filters: { status: ["in", ["To Deliver and Bill", "To Bill", "To Deliver"]], docstatus: 1 },
-				route: "/desk/sales-order",
+				route: "/desk/sales-order?docstatus=1&status=" + encodeURIComponent('["in",["To Deliver and Bill","To Bill","To Deliver"]]'),
 				icon: "shopping-cart",
 				accent: "blue",
 			},
@@ -414,8 +414,8 @@ solvronix_desk.SmartHome = class SmartHome {
 				id: "my-todos",
 				label: __("My ToDos"),
 				dt: "ToDo",
-				filters: { status: "Open" },
-				route: "/desk/todo?status=Open",
+				filters: { status: "Open", allocated_to: this.user },
+				route: "/desk/todo?status=Open&allocated_to=" + encodeURIComponent(this.user),
 				icon: "circle-check",
 				accent: "coral",
 			},
@@ -478,7 +478,8 @@ solvronix_desk.SmartHome = class SmartHome {
 		});
 		this.$body.on("change.st_sh_layout", '.st-sh-builder-form [name="type"]', function () {
 			var is_link = this.value === "link";
-			self.$body.find(".st-sh-builder-url").prop("hidden", !is_link);
+			/* Disabled while hidden, or a half-typed link blocks saving a note. */
+			self.$body.find(".st-sh-builder-url").prop("hidden", !is_link).find("input").prop({ disabled: !is_link, required: is_link });
 			self._update_builder_preview();
 		});
 		this.$body.on("submit.st_sh_layout", ".st-sh-builder-form", function (event) {
@@ -492,7 +493,7 @@ solvronix_desk.SmartHome = class SmartHome {
 		});
 
 		this.$body.on("click.st_sh_layout", ".st-sh-reset", function () {
-			frappe.confirm(__("Reset your Smart Home widget order?"), function () {
+			frappe.confirm(__("Reset Today's View to its default layout?"), function () {
 				try {
 					localStorage.removeItem(self.storage_key);
 				} catch (e) {}
@@ -500,6 +501,7 @@ solvronix_desk.SmartHome = class SmartHome {
 				self.$body.find("#st-sh-widget-grid").empty();
 				self._render_widgets();
 				self._restore_layout();
+				self.refresh(); /* the new widgets start empty */
 				self._set_editing(self.editing);
 				self._announce_saved(__("Default layout restored"));
 			});
@@ -680,6 +682,7 @@ solvronix_desk.SmartHome = class SmartHome {
 		this._save_layout();
 		this._set_builder(false);
 		form.reset();
+		$(form).find('[name="type"]').trigger("change");
 		this._announce_saved(__("Widget created"));
 	}
 
@@ -971,7 +974,7 @@ solvronix_desk.SmartHome = class SmartHome {
 				dt: "Purchase Order",
 				filters: { status: "To Receive and Bill", docstatus: 1 },
 				label: __("{0} pending purchase orders"),
-				route: "/desk/purchase-order",
+				route: "/desk/purchase-order?docstatus=1&status=" + encodeURIComponent("To Receive and Bill"),
 			},
 			{
 				dt: "Leave Application",
@@ -983,7 +986,7 @@ solvronix_desk.SmartHome = class SmartHome {
 				dt: "Expense Claim",
 				filters: { status: "Draft", docstatus: 0 },
 				label: __("{0} expense claims pending"),
-				route: "/desk/expense-claim",
+				route: "/desk/expense-claim?docstatus=0&status=Draft",
 			},
 		].filter(function (check) {
 			return can_read.indexOf(check.dt) !== -1;

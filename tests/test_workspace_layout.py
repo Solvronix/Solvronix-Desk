@@ -29,8 +29,8 @@ class WorkspaceLayoutTest(unittest.TestCase):
 
     def test_assets_are_registered_after_their_dependencies(self):
         hooks = (APP / "hooks.py").read_text(encoding="utf-8")
-        self.assertIn("/assets/solvronix_desk/css/workspace_layout.css?v=13", hooks)
-        js = hooks.index("/assets/solvronix_desk/js/workspace_layout.js?v=10")
+        self.assertIn("/assets/solvronix_desk/css/workspace_layout.css?v=14", hooks)
+        js = hooks.index("/assets/solvronix_desk/js/workspace_layout.js?v=11")
         self.assertLess(hooks.index("frappe_compat.js"), js)
         self.assertLess(hooks.index("module_cards.js"), js)
         self.assertLess(hooks.index("theme_runtime.js"), js)
@@ -89,7 +89,7 @@ class WorkspaceLayoutTest(unittest.TestCase):
 
     def test_a_real_layout_switch_reloads_the_desk(self):
         js = (APP / "public" / "js" / "theme_runtime.js").read_text(encoding="utf-8")
-        self.assertIn("needsReload(runtime.config) && reloadForLayout()) return;", js)
+        self.assertIn("if (reloadForLayout()) return;", js)
         # Previews, the Studio page and its preview frame never reload, and never twice in 10 s.
         self.assertIn("window.top !== window || window.__stPreviewDeskLayout", js)
         self.assertIn('indexOf("/theme-studio") !== -1) return false;', js)

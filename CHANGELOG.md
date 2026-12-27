@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.5.1] — 2026-12-24 — Your names in All Options, and a full browser audit
+
+### Fixed
+- The **All Options** panel showed the original workspace names instead of the ones set under **App & module names**. Its items and group headings now use your names, and its search finds a workspace by your name or the original one. Links are unchanged (Frappe v16.0+) (#41)
+- The **All Apps** search, in every layout, found a renamed workspace only by its new name. It now finds the original name too (Frappe v16.0+) (#41)
+- Split login: a wrong password only turned the fields red, without saying why. Errors, "reset link sent" and "too many attempts" messages now show on the page (Frappe v16.0 – 16.25 and v16.50+)
+- Split login: **Send Link** on the forgot-password page stayed disabled, so nobody could ask for a reset link (Frappe v16.0 – 16.25)
+- Publishing a theme now reaches every open Desk at once. The message went to a channel nobody listened to, so others saw the change only after a reload. If the layout changes while someone has unsaved work, their page is not reloaded; a note asks them to save first (Frappe v16.0+)
+- The Activity side panel ran past the right edge on 1200 – 1500px windows, cutting off the comment box. On phones, New Event no longer leaves the page (Frappe v16.0+)
+- The top bar pushed the bottom of full-height pages out of view: the paging of report view, the page and zoom bar of Print, and the end of the form sidebar (Frappe v16.0+)
+- Phones: the closed sidebar kept a 64px strip on the left of every page, so titles were cut to a few letters (Frappe v16.0 – 16.49)
+- Calendar: today's number was unreadable on its dark badge, and all day numbers were drawn in the accent colour (Frappe v16.0+)
+- Today's View: **My ToDos** counted everyone's open to-dos for managers; it counts yours. Each number card opens a list with exactly the records it counted. Reset left the numbers empty. A Shortcut widget accepts paths such as `/desk/todo`, and an unfinished link no longer blocks saving a note (Frappe v16.0+)
+- Notifications: event names are shown as plain text, never as HTML; Esc closes the panel (Frappe v16.0+)
+- Arabic: the login page, All Apps, Today's View, the user menu, search and notifications were still in English. Workspace names follow the user's language in All Apps, All Options and search (Frappe v16.0+)
+- The main button in the page header sat 4px higher than its neighbours (Frappe v16.60+)
+- A dark device with the Automatic theme no longer flashes white while the Desk loads, and phones with a notch get Frappe's safe areas again (Frappe v16.0+)
+- Language menu: the search also finds a language by its English name, so "arab" finds العربية (Frappe v16.0+)
+- When an admin locks the theme, the theme picker disappears from Desks that are already open (Frappe v16.0+)
+- Workspace Classic on phones: "Subcontracting" fits on one line
+
 ## [3.5.0] — 2026-12-11 — Your theme on every way back to the Desk, Flow button in Workspace Classic
 
 ### Added
