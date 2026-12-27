@@ -43,6 +43,18 @@ In **03 Navigation & menus**, click **Grouped finance menus**. It saves at once 
 
 **Show ERPNext CRM in navigation** brings Leads and Opportunities into the ERPNext dock and Icon Rail. Both switches need Frappe 16.50 or newer; on older Frappe they are shown greyed out with a note.
 
+### Try Workspace Classic
+
+Workspace Classic puts the menus in one bar at the top and adds an app home screen. After an update, everyone who may choose a theme sees this card once:
+
+![Card that offers Workspace Classic](screenshots/workspace-classic/announcement-card.png)
+
+- **Try it now** switches only your own Desk. A bar then offers **Keep it** or **Switch back**.
+- **Not now** hides the card for this session. **Don't show again** hides it for good.
+- **Make it the default for everyone** (System Managers) opens Theme Studio with the layout as a draft. Nothing changes for others until you click **Publish theme**.
+
+You can also switch any time in **All Options → Appearance → Theme profile**, or for the whole site in **Theme Studio → Layout → Desk layout**.
+
 ### Brand the login page
 
 1. Open **09 Login & branding**.
