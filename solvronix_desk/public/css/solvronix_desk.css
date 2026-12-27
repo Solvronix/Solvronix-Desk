@@ -2615,6 +2615,44 @@ html[dir="rtl"] #st-lang-dropdown {
   min-width: 0;
 }
 
+/* ── FULL-HEIGHT PAGES UNDER THE TOP BAR ──────────────────────────────────────
+   Frappe sizes these to the window minus its own page head. Our bar takes
+   --st-header-height more, which pushed their last rows (report paging, print
+   zoom bar, end of the form sidebar) below the window. max-height, not height:
+   it trims Frappe versions that set a full height and leaves the rest alone. */
+body.st-has-toolbar .report-view .layout-main-section,
+body.st-has-toolbar .kanban-v2-container,
+body.st-has-toolbar[data-route^="Form"] .layout-side-section,
+body.st-has-toolbar[data-route^="Form"] .layout-main > .attachment-preview,
+body.st-has-toolbar .preview-beta-wrapper > iframe {
+  max-height: calc(100vh - var(--page-head-height, 48px) - var(--st-header-height, 36px));
+  max-height: calc(100dvh - var(--page-head-height, 48px) - var(--st-header-height, 36px));
+}
+@media (min-width: 576px) {
+  body.st-has-toolbar .layout-side-section.print-preview-sidebar {
+    max-height: calc(100vh - var(--page-head-height, 48px) - var(--st-header-height, 36px));
+    max-height: calc(100dvh - var(--page-head-height, 48px) - var(--st-header-height, 36px));
+  }
+}
+
+/* Page buttons share one centre line (the main button sat 4px higher). */
+.page-head .page-actions .standard-actions,
+.page-head .page-actions .primary-action-group { align-items: center; }
+
+/* Calendar: day numbers are links, so they took the accent colour; today's
+   number was unreadable on its dark badge. */
+.fc .fc-daygrid-day-number,
+.fc .fc-col-header-cell-cushion { color: var(--st-text, var(--text-color)) !important; }
+.fc .fc-day-other .fc-daygrid-day-number { color: var(--st-text-muted, var(--text-muted)) !important; }
+.fc.fc-theme-standard .fc-day-today .fc-daygrid-day-number {
+  color: var(--st-on-accent, white) !important;
+  background-color: var(--st-accent) !important;
+}
+
+/* Activity buttons (New Email, New Event) wrap instead of leaving the page. */
+.new-timeline .timeline-item.activity-title,
+.new-timeline .timeline-actions .action-buttons { flex-wrap: wrap; row-gap: 8px; }
+
 /* ── MOBILE TOOLBAR & LAYOUT ──────────────────────────────────────────────────
    The only phone block in this file. It sits after every base rule it
    overrides, so equal-specificity rules here win. 767.98px is Frappe's own

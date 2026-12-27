@@ -18,6 +18,8 @@ def company_after_insert(doc, method):
 def theme_settings_on_update(doc, method):
     """Broadcast theme change to all connected desk users instantly.
     No room/user specified → frappe uses get_site_room() → all desk users.
+    (Up to 3.5.0 this passed the bare site name, a room nobody joins, so open
+    Desks only changed after a reload.)
     after_commit=True → fires only after the DB transaction commits.
     """
     try:
@@ -32,7 +34,6 @@ def theme_settings_on_update(doc, method):
                     "tagline":      doc.tagline       or "",
                 },
             },
-            room=frappe.local.site,
             after_commit=True,
         )
     except Exception:

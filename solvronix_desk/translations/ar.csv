@@ -42,3 +42,176 @@ Change language,تغيير اللغة
 Account,الحساب
 Close,إغلاق
 Home,الرئيسية
+Activity panel,لوحة النشاط
+Workspace data unavailable.,بيانات مساحات العمل غير متاحة.
+1 workspace is hidden by your module settings. Ask your administrator if you need it.,مساحة عمل واحدة مخفية بسبب إعدادات الوحدات لديك. اطلبها من المسؤول إذا كنت بحاجة إليها.
+{0} workspaces are hidden by your module settings. Ask your administrator if you need them.,{0} من مساحات العمل مخفية بسبب إعدادات الوحدات لديك. اطلبها من المسؤول إذا كنت بحاجة إليها.
+Try it now,جرّبه الآن
+Not now,ليس الآن
+New in Solvronix Desk 3.0,الجديد في Solvronix Desk 3.0
+"A top menu bar, an app home screen and sheet-style forms. Try it on your own Desk; you can switch back at any time.",شريط قوائم علوي وشاشة رئيسية للتطبيقات ونماذج بشكل صفحات. جرّبه على مكتبك، ويمكنك الرجوع في أي وقت.
+Make it the default for everyone,اجعله الافتراضي للجميع
+Don't show again,لا تعرض هذا مجددًا
+What's new,ما الجديد
+Switching to {0}…,جارٍ التبديل إلى {0}…
+You're trying {0}.,أنت تجرّب {0}.
+Keep it,الاحتفاظ به
+Switch back,الرجوع
+Want to see it on your own Desk?,هل تريد رؤيته على مكتبك؟
+No problem. You can try it any time from All Options → Appearance → Theme profile.,لا مشكلة. يمكنك تجربته في أي وقت من جميع الخيارات ← المظهر ← ملف المظهر.
+Open list · Ctrl+N to create,فتح القائمة · Ctrl+N للإنشاء
+Open list,فتح القائمة
+"Search reports, doctypes, workspaces...",ابحث في التقارير والمستندات ومساحات العمل...
+Navigate,تنقّل
+Create document,إنشاء مستند
+New Purchase Order,أمر شراء جديد
+New Customer,عميل جديد
+Theme Studio,استوديو المظهر
+Visual theme editor,محرر المظهر المرئي
+reports,تقارير
+doctypes indexed,أنواع مستندات مفهرسة
+Quick Actions,إجراءات سريعة
+DocTypes,أنواع المستندات
+Create document (if DocType exists),إنشاء مستند (إن وُجد النوع)
+No results found,لا توجد نتائج
+Date range,الفترة الزمنية
+All companies,جميع الشركات
+"Students, fees, exams & attendance",الطلاب والرسوم والاختبارات والحضور
+"Invoices, ledger & balance sheets",الفواتير ودفتر الأستاذ والميزانيات
+"Quotations, orders & customers",عروض الأسعار والطلبات والعملاء
+"Leads, deals & opportunities",العملاء المحتملون والصفقات والفرص
+Purchase orders & suppliers,أوامر الشراء والموردون
+"Warehouses, items & deliveries",المستودعات والأصناف والتسليمات
+"Employees, attendance & leave",الموظفون والحضور والإجازات
+Salary slips & payroll runs,قسائم الرواتب ومسيرات الرواتب
+Work orders & production planning,أوامر العمل وتخطيط الإنتاج
+"Tasks, timesheets & milestones",المهام وسجلات الوقت والمراحل
+Quality inspections & feedback,فحوصات الجودة والملاحظات
+"Issues, SLA & customer portal",المشكلات واتفاقيات الخدمة وبوابة العملاء
+Fixed assets & depreciation,الأصول الثابتة والإهلاك
+Loan management & repayments,إدارة القروض والسداد
+"Patients, appointments & billing",المرضى والمواعيد والفوترة
+"Web pages, blog & store",صفحات الويب والمدونة والمتجر
+System configuration & setup,تهيئة النظام وإعداده
+Solvronix platform settings,إعدادات منصة Solvronix
+Secure business workspace,مساحة عمل آمنة
+"Everything your business runs on, in one place.",كل ما يحتاجه عملك في مكان واحد.
+"Sign in to {company} to manage your customers, operations, finances and team from one secure workspace.",سجّل الدخول إلى {company} لإدارة عملائك وعملياتك وماليتك وفريقك من مساحة عمل آمنة واحدة.
+Your workspace at a glance,مساحة عملك في لمحة
+Encrypted connection,اتصال مشفّر
+Secure sign-in,تسجيل دخول آمن
+Welcome back,مرحبًا بعودتك
+Sign in to your {company} account to continue.,سجّل الدخول إلى حسابك في {company} للمتابعة.
+Sign in,تسجيل الدخول
+Your connection is encrypted. What you can see depends on your assigned role.,اتصالك مشفّر. ما يمكنك رؤيته يعتمد على الدور المسند إليك.
+Sales & customers,المبيعات والعملاء
+"Quotes, orders and invoices",العروض والطلبات والفواتير
+"Stock, purchasing and projects",المخزون والمشتريات والمشاريع
+Finance & people,المالية والموظفون
+"Accounts, reports and your team",الحسابات والتقارير وفريقك
+Organised work,عمل منظّم
+"Records, tasks and approvals",السجلات والمهام والموافقات
+Team collaboration,تعاون الفريق
+"Share, assign and comment",شارك وأسند وعلّق
+Reports & insights,التقارير والتحليلات
+Live dashboards and reports,لوحات معلومات وتقارير مباشرة
+All Apps,جميع التطبيقات
+Jump to any workspace from here,انتقل إلى أي مساحة عمل من هنا
+View all notifications,عرض جميع الإشعارات
+Could not load notifications,تعذّر تحميل الإشعارات
+You're all caught up!,لا يوجد جديد!
+Mark as read,تحديد كمقروء
+Could not load events,تعذّر تحميل الأحداث
+No upcoming events this week,لا توجد أحداث قادمة هذا الأسبوع
+Hide optional fields,إخفاء الحقول الاختيارية
+Show {0} optional fields,عرض {0} من الحقول الاختيارية
+Save & New,حفظ وجديد
+Your command centre,مركز التحكم
+Add widgets,إضافة أدوات
+Customize layout,تخصيص التخطيط
+Drag widgets to rearrange them. Your layout saves automatically.,اسحب الأدوات لإعادة ترتيبها. يُحفظ التخطيط تلقائيًا.
+Widget library,مكتبة الأدوات
+Make it yours,خصّصها لك
+"Select a widget to add it, or drag it onto your dashboard.",اختر أداة لإضافتها أو اسحبها إلى لوحتك.
+Build your own,أنشئ أداتك
+"Create a note, number or shortcut in seconds",أنشئ ملاحظة أو رقمًا أو اختصارًا في ثوانٍ
+Simple builder,منشئ بسيط
+Create a widget,إنشاء أداة
+Widget type,نوع الأداة
+Shortcut,اختصار
+My widget,أداتي
+Write something useful...,اكتب شيئًا مفيدًا...
+Start with / or https://,ابدأ بـ / أو https://
+Wide,عريض
+Amber,كهرماني
+Coral,مرجاني
+Add to dashboard,إضافة إلى اللوحة
+Live preview,معاينة مباشرة
+Records you opened lately,السجلات التي فتحتها مؤخرًا
+Start something new,ابدأ شيئًا جديدًا
+Items waiting on action,عناصر بانتظار إجراء
+Remove widget,إزالة الأداة
+Make narrower,تضييق
+Make widget narrower,تضييق الأداة
+Make wider,توسيع
+Make widget wider,توسيع الأداة
+Move backward,نقل إلى الخلف
+Drag to rearrange,اسحب لإعادة الترتيب
+Move forward,نقل إلى الأمام
+Focus Clock,ساعة التركيز
+Current time and a calm focus cue,الوقت الحالي وتذكير هادئ بالتركيز
+A clean daily date card,بطاقة تاريخ يومية
+Scratch Pad,مسودة سريعة
+Keep a quick note on your dashboard,احتفظ بملاحظة سريعة على لوحتك
+Useful Links,روابط مفيدة
+"Jump to Tasks, ToDos and reports",انتقل إلى المهام والتقارير
+One thing at a time.,شيء واحد في كل مرة.
+Type a quick note...,اكتب ملاحظة سريعة...
+ToDos,المهام
+Empty note,ملاحظة فارغة
+Custom widget,أداة مخصصة
+Your Apps,تطبيقاتك
+Jump to any workspace,انتقل إلى أي مساحة عمل
+View All Workspaces,عرض جميع مساحات العمل
+Reset Today's View to its default layout?,هل تريد إعادة نظرة اليوم إلى تخطيطها الافتراضي؟
+Default layout restored,تمت استعادة التخطيط الافتراضي
+Widget is already on your dashboard,الأداة موجودة بالفعل على لوحتك
+Widget created,تم إنشاء الأداة
+Layout saved,تم حفظ التخطيط
+No recent documents yet. Open a record and it will appear here.,لا توجد مستندات حديثة بعد. افتح سجلاً وسيظهر هنا.
+All clear,كل شيء على ما يرام
+Nothing needs your attention right now.,لا شيء يتطلب انتباهك الآن.
+Setup {0} of 3,الإعداد {0} من 3
+Search language…,ابحث عن لغة…
+No languages found,لم يتم العثور على لغات
+Toggle Full Width,تبديل العرض الكامل
+Reset Desktop Layout,إعادة ضبط تخطيط المكتب
+Reset your desktop layout to default?,هل تريد إعادة تخطيط المكتب إلى الافتراضي؟
+Language updated. Reloading…,تم تحديث اللغة. جارٍ إعادة التحميل…
+Could not update language.,تعذّر تحديث اللغة.
+Smaller,أصغر
+Larger,أكبر
+Theme updated,تم تحديث المظهر
+New to {0}?,جديد على {0}؟
+Create account,إنشاء حساب
+Forgot password?,هل نسيت كلمة المرور؟
+or continue with,أو تابع باستخدام
+"Preview — sign-in is disabled here, so this form won't change your session.",معاينة — تسجيل الدخول معطّل هنا، فلن يغيّر هذا النموذج جلستك.
+Create your account,أنشئ حسابك
+Let's set up your account.,لنقم بإعداد حسابك.
+Back to sign in,العودة إلى تسجيل الدخول
+Enter your email and we'll send you a password reset link.,أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين كلمة المرور.
+Send Link,إرسال الرابط
+We'll email you a one-time sign-in link.,سنرسل إليك رابط تسجيل دخول لمرة واحدة.
+Please check your email.,يرجى التحقق من بريدك الإلكتروني.
+Didn't receive the link?,لم يصلك الرابط؟
+Resend,إعادة الإرسال
+Login with password,تسجيل الدخول بكلمة المرور
+Preview only — sign-in is disabled on this page.,معاينة فقط — تسجيل الدخول معطّل في هذه الصفحة.
+Theme profile,ملف المظهر
+Site default,الافتراضي للموقع
+Theme profile applied,تم تطبيق ملف المظهر
+Your Desk has a new layout. Save your work and reload the page to see it.,لمكتبك تخطيط جديد. احفظ عملك وأعد تحميل الصفحة لرؤيته.
+Main menu,القائمة الرئيسية
+Search apps…,ابحث في التطبيقات…
+No apps match your search.,لا توجد تطبيقات تطابق بحثك.

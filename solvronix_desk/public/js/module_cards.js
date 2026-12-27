@@ -159,7 +159,7 @@
      the original title stays the key for colours, icons and routes. */
   function displayTitle(title) {
     var ST = window.solvronix_desk;
-    return ST && ST.displayName ? ST.displayName(title) : title;
+    return ST && ST.shownName ? ST.shownName(title) : title;
   }
 
   /* Names a card is found by: the shown one and the original one. */
@@ -187,7 +187,7 @@
            '<div class="st-ws-card-icon">' + icon + '</div>' +
            '<div class="st-ws-card-info">' +
            '<div class="st-ws-card-name">' + frappe.utils.escape_html(displayTitle(title)) + '</div>' +
-           (desc ? '<div class="st-ws-card-desc">' + frappe.utils.escape_html(desc) + '</div>' : '') +
+           (desc ? '<div class="st-ws-card-desc">' + frappe.utils.escape_html(__(desc)) + '</div>' : '') +
            '</div>' +
            '</a>';
   }
@@ -261,11 +261,11 @@
     /* Grid shell with skeleton loaders */
     grid.innerHTML =
       '<div class="st-ws-header">' +
-      '<div class="st-ws-title">All Apps</div>' +
-      '<div class="st-ws-subtitle">Jump to any workspace from here</div>' +
+      '<div class="st-ws-title">' + __("All Apps") + '</div>' +
+      '<div class="st-ws-subtitle">' + __("Jump to any workspace from here") + '</div>' +
       '</div>' +
       '<div class="st-ws-search-wrap">' +
-      '<input id="st-ws-search-input" class="st-ws-search" type="text" placeholder="Search apps…" autocomplete="off">' +
+      '<input id="st-ws-search-input" class="st-ws-search" type="text" placeholder="' + __("Search apps…") + '" autocomplete="off">' +
       '</div>' +
       buildSkeletons(8);
 

@@ -68,17 +68,25 @@
     return frappe.utils.escape_html(String(value == null ? "" : value));
   }
 
+  /* What the user reads: the admin's name, else the translated title. */
+  function shownName(original) {
+    var name = ST.displayName(original == null ? "" : original);
+    return String(window.__ && name ? __(name) : name);
+  }
+
   function searchNames(original) {
     var name = String(original == null ? "" : original);
-    var shown = String(ST.displayName(name));
+    var shown = shownName(name);
     return (shown === name ? name : shown + "\n" + name).toLowerCase();
   }
-  ST.searchNames = searchNames; /* also used by the app cards (module_cards.js) */
+  /* also used by the app cards (module_cards.js) and the command palette */
+  ST.shownName = shownName;
+  ST.searchNames = searchNames;
 
   function moduleItemHtml(title, route) {
     return '<a class="st-module-item" href="/desk/' + escName(route) + '">' +
       '<span class="st-module-dot"></span>' +
-      "<span>" + escName(ST.displayName(title || route)) + "</span>" +
+      "<span>" + escName(shownName(title || route)) + "</span>" +
     "</a>";
   }
 
@@ -86,13 +94,13 @@
     return '<a class="st-op-item" href="/desk/' + escName(route) + '" data-title="' + escName(title) +
       '" data-search="' + escName(searchNames(title)) + '">' +
       '<span class="st-op-dot"></span>' +
-      escName(ST.displayName(title)) +
+      escName(shownName(title)) +
     "</a>";
   }
 
   function optionHeadHtml(name) {
     return '<div class="st-op-section-head">' +
-      "<span>" + escName(ST.displayName(name)) + "</span>" +
+      "<span>" + escName(shownName(name)) + "</span>" +
       '<span class="st-op-toggle">&#9660;</span>' +
     "</div>";
   }
@@ -479,7 +487,7 @@
         var items = appOrder.map(function (appKey) {
           var rep = appReps[appKey];
           var meta = appMeta[appKey];
-          var title = (meta && meta.app_title) || ST.displayName(rep.title || rep.name);
+          var title = (meta && meta.app_title) || shownName(rep.title || rep.name);
           var route = routeFor(rep);
           return { appKey: appKey, title: title, route: route, icon: rep.icon, logo: logoFor(appKey) };
         }).filter(function (item) { return item.route; });
@@ -611,7 +619,7 @@
         });
         if (!catItems.length) return;
 
-        $dropdown.append('<div class="st-module-category">' + escName(ST.displayName(cat)) + "</div>");
+        $dropdown.append('<div class="st-module-category">' + escName(shownName(cat)) + "</div>");
 
         catItems.forEach(function (p) {
           var route = p.route || slugify(p.title);
@@ -822,7 +830,7 @@
       '<div class="st-tb-left">' +
         '<span id="st-tb-clock"></span>' +
         '<span class="st-tb-sep"></span>' +
-        '<a id="st-sh-link" href="/desk/smart-home" title="Today\'s View">&#9732; Today\'s View</a>' +
+        '<a id="st-sh-link" href="/desk/smart-home" title="' + escName(__("Today's View")) + '">&#9732; ' + escName(__("Today's View")) + '</a>' +
       "</div>"
     );
 
@@ -855,25 +863,33 @@
 
     /* Language dropdown */
     var $langDrop = $('<div id="st-lang-dropdown"></div>');
-    var $langSearch = $('<input id="st-lang-search" type="text" placeholder="Search language…">');
+    var $langSearch = $('<input id="st-lang-search" type="text" placeholder="' + escName(__("Search language…")) + '">');
     $langDrop.append($langSearch);
     $("body").append($langDrop);
 
     var _allLangs = [];
+
+    /* The list shows native names (العربية); also find them by their English name. */
+    var englishNames = null;
+    try { englishNames = new Intl.DisplayNames(["en"], { type: "language" }); } catch (e) { /* older browser */ }
+    function englishName(code) {
+      try { return englishNames ? englishNames.of(code) || "" : ""; } catch (e) { return ""; }
+    }
 
     function renderLangItems(filter) {
       $langDrop.find(".st-lang-item").remove();
       var lf = (filter || "").toLowerCase();
       var shown = _allLangs.filter(function (l) {
         return !lf || (l.label || "").toLowerCase().indexOf(lf) !== -1
-                   || (l.code || "").toLowerCase().indexOf(lf) !== -1;
+                   || (l.code || "").toLowerCase().indexOf(lf) !== -1
+                   || englishName(l.code).toLowerCase().indexOf(lf) !== -1;
       });
       shown.forEach(function (l) {
         var isActive = l.code === currentLang;
         var $item = $(
           '<button class="st-lang-item' + (isActive ? " st-active" : "") + '" data-code="' + l.code + '">' +
             '<span class="st-lang-flag">' + (l.flag || "&#127760;") + '</span>' +
-            '<span>' + (l.label || l.code) + '</span>' +
+            '<span>' + escName(l.label || l.code) + '</span>' +
             (isActive ? '<span class="st-lang-check">&#10003;</span>' : '') +
           "</button>"
         );
@@ -884,7 +900,7 @@
         $langDrop.append($item);
       });
       if (!shown.length) {
-        $langDrop.append('<div style="padding:16px;text-align:center;color:#aaa;font-size:12px;">No languages found</div>');
+        $langDrop.append('<div style="padding:16px;text-align:center;color:#aaa;font-size:12px;">' + escName(__("No languages found")) + '</div>');
       }
     }
 
@@ -946,9 +962,9 @@
 
     /* Search bar — opens the command palette */
     var $searchBar = $(
-      '<button id="st-tb-search" title="Search (Ctrl+K)">' +
+      '<button id="st-tb-search" title="' + escName(__("Search")) + ' (Ctrl+K)">' +
         '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.4"/><path d="M8.5 8.5L11 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
-        '<span class="st-tb-search-text">Search...</span>' +
+        '<span class="st-tb-search-text">' + escName(__("Search")) + '…</span>' +
         '<span class="st-tb-search-kbd">Ctrl K</span>' +
       '</button>'
     );
@@ -1038,25 +1054,25 @@
         '<div id="st-ud-apps"></div>' +
         '<button class="st-ud-item" data-action="edit-profile">' +
           '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 2.5L11.5 4.5M2 12H4L11 5L9 3L2 10V12Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-          'Edit Profile' +
+          escName(__("Edit Profile")) +
         '</button>' +
         '<button class="st-ud-item" data-action="toggle-theme">' +
           '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 1v1M7 12v1M1 7H2M12 7h1M2.9 2.9l.7.7M10.4 10.4l.7.7M2.9 11.1l.7-.7M10.4 3.6l.7-.7M9.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>' +
-          'Toggle Theme' +
+          escName(__("Toggle Theme")) +
         '</button>' +
         '<button class="st-ud-item" data-action="toggle-full-width" aria-pressed="false">' +
           '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 2H2v3M9 2h3v3M5 12H2V9M9 12h3V9M2 5l3-3M12 5L9 2M2 9l3 3M12 9l-3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-          '<span>Toggle Full Width</span>' +
+          '<span>' + escName(__("Toggle Full Width")) + '</span>' +
           '<span class="st-ud-state" aria-hidden="true">&#10003;</span>' +
         '</button>' +
         '<button class="st-ud-item" data-action="reset-layout">' +
           '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7a5 5 0 1 1 1.1 3.1M2 11V7.5H5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-          'Reset Desktop Layout' +
+          escName(__("Reset Desktop Layout")) +
         '</button>' +
         '<div class="st-ud-divider"></div>' +
         '<button class="st-ud-item st-ud-logout" data-action="logout">' +
           '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 2H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2M9 10l3-3-3-3M12 7H5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-          'Logout' +
+          escName(__("Log out")) +
         '</button>' +
       '</div>'
     );
@@ -1094,7 +1110,7 @@
       var appNames = Object.keys(versions);
       if (!appNames.length) return;
 
-      var html = '<div class="st-ud-section-label">Installed Apps</div>' +
+      var html = '<div class="st-ud-section-label">' + escName(__("Installed Apps")) + '</div>' +
                  '<div class="st-ud-apps-grid">';
       appNames.forEach(function (name) {
         var meta = APP_META[name] || {};
@@ -1702,12 +1718,9 @@
           method: "solvronix_desk.theme_api.get_resolved_theme_runtime",
           callback: function (response) {
             var runtime = response && response.message;
-            var refreshedCss = runtime && runtime.css;
             if (!runtime) return;
-            window.stApplyThemeCss(refreshedCss);
-            if (runtime.preferred_mode && window.stApplyResolvedThemeMode) {
-              window.stApplyResolvedThemeMode(String(runtime.preferred_mode).toLowerCase());
-            }
+            /* theme_runtime.js applies colours, mode and layout as one step */
+            runtime.remote = true;
             window.dispatchEvent(new CustomEvent("st-theme-runtime-refresh", { detail: runtime }));
           },
         });

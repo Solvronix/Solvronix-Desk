@@ -384,6 +384,31 @@ html body.sl-split .sl-label-row .form-label { display: inline-block; }
    left them visible as empty rows that pushed the form down. */
 html body.sl-split .sl-card .login-error-banner,
 html body.sl-split .sl-card .login-success-banner { display: none; margin: 0 !important; }
+/* 16.50+: login.js toggles .hidden (see the script in split_login.html). */
+html body.sl-split.sl-alerts .sl-card .login-error-banner:not(.hidden),
+html body.sl-split.sl-alerts .sl-card .login-success-banner:not(.hidden),
+html body.sl-split.sl-alerts .sl-card .resend-link:not(.hidden) { display: flex; }
+html body.sl-split .sl-card .login-error-banner,
+html body.sl-split .sl-card .login-success-banner {
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: start;
+}
+html body.sl-split .sl-card .login-error-banner svg,
+html body.sl-split .sl-card .login-success-banner svg { flex: none; stroke: currentColor; }
+html body.sl-split .sl-card .login-error-banner {
+  color: color-mix(in srgb, var(--red-600, crimson) 72%, var(--sl-text));
+  background: color-mix(in srgb, var(--red-600, crimson) 12%, var(--sl-surface));
+}
+html body.sl-split .sl-card .login-success-banner {
+  color: color-mix(in srgb, var(--green-600, seagreen) 60%, var(--sl-text));
+  background: color-mix(in srgb, var(--green-600, seagreen) 12%, var(--sl-surface));
+}
+html body.sl-split .sl-card .signup-disabled-message .sign-up-message { text-align: start; margin-bottom: 16px; }
 html body.sl-split .sl-card .field-error { display: none; margin: 0 !important; }
 html body.sl-split .sl-card .form-group.invalid .field-error { display: block; }
 .sl-label-row {

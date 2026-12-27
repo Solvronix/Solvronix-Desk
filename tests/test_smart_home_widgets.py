@@ -26,7 +26,7 @@ class SmartHomeWidgetsTest(unittest.TestCase):
         js = JS.read_text(encoding="utf-8")
 
         self.assertIn("Customize layout", js)
-        self.assertIn("Reset your Smart Home widget order?", js)
+        self.assertIn("Reset Today's View to its default layout?", js)
         self.assertIn("Move backward", js)
         self.assertIn("Move forward", js)
         self.assertIn('aria-live="polite"', js)

@@ -687,6 +687,20 @@ body.st-has-toolbar #st-icon-rail {
   }
 }
 
+/* ── PHONES BEFORE 16.50 ──
+   There Frappe hides the closed sidebar with width: 0, which the fixed 64px
+   above (and the theme engine's) overrode: every page lost a 64px strip. From
+   16.50 on the closed sidebar floats and must keep its width. */
+@media (max-width: 767.98px) {
+  html[data-st-nav="legacy"] .body-sidebar-container:not(.expanded) > .body-sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden;
+  }
+}
+
 /* With the Icon Rail off, Frappe 16.50's own Dock is shown: give it the
    theme's sidebar surface so it reads as part of the same shell. */
 html[data-st-nav="dock"] {

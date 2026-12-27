@@ -541,7 +541,7 @@ html[data-st-layout="workspace"][data-theme="dark"] .st-ws-step.is-current {
   html[data-st-layout="workspace"] #st-ws-home .st-ws-card-name {
     font-size: 12px;
     letter-spacing: -0.01em;
-    margin-inline: -4px;
+    margin-inline: -9px; /* "Subcontracting" on one line */
   }
   html[data-st-layout="workspace"] body[data-route^="Form/"] .layout-main-section {
     border-left: 0;
