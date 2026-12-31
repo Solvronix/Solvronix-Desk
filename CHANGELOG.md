@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.2] — 2026-12-31 — No stuck tooltips on phones
+
+### Fixed
+- Phones: the name label of a tapped menu item stayed on screen, even on the next page (Frappe v16.60+) (#44)
+- Phones and tablets: the tooltip of a tapped button or filter stayed open. Hover tooltips no longer open on touch; with a mouse they work as before (Frappe v16.0+) (#44)
+- Collapsed sidebar: the label of a clicked item stayed on screen. It now closes on click, scroll and page change (Frappe v16.0+) (#44)
+
 ## [3.5.1] — 2026-12-24 — Your names in All Options, and a full browser audit
 
 ### Fixed
